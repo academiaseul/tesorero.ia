@@ -132,6 +132,9 @@ def test_runtime_role_is_not_superuser():
         row = s.execute(text(
             "select rolsuper, rolbypassrls from pg_roles where rolname = current_user")).one()
         assert row == (False, False)
+        owned = s.scalar(text("select count(*) from pg_tables where schemaname = 'public' "
+                              "and tableowner = current_user"))
+        assert owned == 0, "runtime role must not own tables (owners bypass RLS)"
 
 
 @pytest.mark.parametrize("model", [Movement, Document, F29Return])

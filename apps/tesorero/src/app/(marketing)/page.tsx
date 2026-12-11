@@ -1,9 +1,23 @@
 import Link from "next/link";
+import { Newsreader } from "next/font/google";
 import {
-  ArrowRight, BadgeCheck, Bot, FileCheck2, FileText, Lock, ShieldCheck, Sparkles, UsersRound,
+  ArrowRight, ArrowUpRight, BadgeCheck, Bot, FileCheck2, FileText, Lock, ShieldCheck, Sparkles, UsersRound,
 } from "lucide-react";
 import { DemoBanner, buttonClass, clp } from "@tesorero/ui";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing-header";
+import { ParticleField } from "@/components/particle-field";
+
+const serif = Newsreader({ subsets: ["latin"], weight: ["400", "500"], display: "swap" });
+
+function PillLink({ href, label, icon }: { href: string; label: string; icon: React.ReactNode }) {
+  return (
+    <Link href={href}
+      className="group inline-flex h-14 items-center gap-4 rounded-full border border-white/70 py-2 pl-6 pr-2 text-base text-white transition hover:border-mint-400 hover:bg-white/5">
+      {label}
+      <span className="grid h-10 w-10 place-items-center rounded-full bg-mint-500 text-forest-950 transition group-hover:translate-x-0.5">{icon}</span>
+    </Link>
+  );
+}
 
 const PILLARS = [
   { icon: FileCheck2, title: "Impuestos", text: "Tu F29 preparado cada mes, explicado en simple." },
@@ -28,42 +42,54 @@ export default function Landing() {
   return (
     <>
       <DemoBanner />
-      <MarketingHeader dark />
+      <div className="relative">
+        <MarketingHeader overlay dark />
+      </div>
       <main id="contenido">
         {/* Hero */}
-        <section className="relative overflow-hidden bg-forest-900 text-white">
-          <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-mint-500/10 blur-3xl" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-14 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mint-500">Contabilidad simplificada</p>
-              <h1 className="mt-4 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-                Dedícate a crecer.<br />Nosotros a tus números.
-              </h1>
-              <p className="mt-5 max-w-xl text-lg text-forest-100/90">
-                Gestiona tus ingresos, gastos e impuestos en un solo lugar, con inteligencia artificial y el respaldo de contadores expertos.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Link href="/registro" className={buttonClass("primary", "lg")}>
-                  Comienza tu contabilidad <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
-                <Link href="/ingresar" className="text-sm font-medium text-mint-400 underline-offset-4 hover:underline">
-                  Ver la demo
-                </Link>
+        <section className="relative isolate flex min-h-[92vh] items-center overflow-hidden bg-[#050b09] text-white">
+          <ParticleField className="absolute inset-0 -z-10 h-full w-full" />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_70%,rgba(5,11,9,0.7)_0%,rgba(5,11,9,0.2)_40%,transparent_65%)]" />
+          <div className="mx-auto w-full max-w-6xl px-5 pb-20 pt-32">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-mint-400/90">Contabilidad simplificada · Chile</p>
+            <h1 className={`${serif.className} mt-6 max-w-4xl text-5xl leading-[1.02] tracking-[-0.01em] sm:text-7xl lg:text-[5.5rem]`}>
+              Dedícate a crecer.<br />Nosotros a tus números.
+            </h1>
+            <p className="mt-7 max-w-xl text-base text-white/70 sm:text-lg">
+              Ingresos, gastos e impuestos en un solo lugar, con inteligencia artificial y la firma de contadores expertos de FyR.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <PillLink href="/registro" label="Comienza tu contabilidad" icon={<ArrowRight className="h-4 w-4" aria-hidden />} />
+              <PillLink href="/ingresar" label="Ver la demo" icon={<ArrowUpRight className="h-4 w-4" aria-hidden />} />
+            </div>
+            <p className="mt-8 text-sm text-white/50">Desde 1,5 UF al mes · Con el respaldo de FyR Consultores y Auditores</p>
+          </div>
+        </section>
+
+        {/* Pillars */}
+        <section className="bg-[#050b09] text-white">
+          <div className="mx-auto grid max-w-6xl gap-px overflow-hidden border-y border-white/10 bg-white/10 sm:grid-cols-3">
+            {PILLARS.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="bg-[#050b09] p-7">
+                <Icon className="h-5 w-5 text-mint-500" aria-hidden />
+                <p className="mt-4 font-semibold">{title}</p>
+                <p className="mt-1 text-sm text-white/60">{text}</p>
               </div>
-              <p className="mt-6 text-sm text-forest-100/80">
-                <strong className="text-white">Desde 1,5 UF al mes</strong> · Con el respaldo de FyR Consultores y Auditores
+            ))}
+          </div>
+        </section>
+
+        {/* Product */}
+        <section className="bg-forest-900 text-white">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[1fr_1.1fr]">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mint-500">Tu negocio en una pantalla</p>
+              <h2 className={`${serif.className} mt-3 text-4xl leading-tight sm:text-5xl`}>Claridad mensual, sin planillas.</h2>
+              <p className="mt-4 max-w-md text-forest-100/80">
+                Ves cuánto vendiste, cuánto gastaste y cuánto pagarás de impuestos, explicado en simple y revisado por tu contador.
               </p>
             </div>
             <ProductPreview />
-          </div>
-          <div className="relative mx-auto grid max-w-6xl gap-3 px-5 pb-16 sm:grid-cols-3">
-            {PILLARS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-                <Icon className="h-5 w-5 text-mint-500" aria-hidden />
-                <p className="mt-3 font-semibold">{title}</p>
-                <p className="mt-1 text-sm text-forest-100/80">{text}</p>
-              </div>
-            ))}
           </div>
         </section>
 

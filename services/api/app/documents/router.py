@@ -89,7 +89,12 @@ def download(document_id: uuid.UUID, ctx: Ctx = Depends(tenant_ctx)) -> Response
     doc = ctx.session.get(Document, document_id)
     if doc is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Documento no encontrado")
-    data = get_storage().get(doc.storage_key)
+    try:
+        data = get_storage().get(doc.storage_key)
+    except FileNotFoundError as exc:
+        # Serverless demo: disk storage is ephemeral, so a file may no longer exist.
+        raise HTTPException(status.HTTP_404_NOT_FOUND,
+                            "El archivo ya no está disponible en este entorno de demo") from exc
     return Response(
         data, media_type=doc.content_type,
         headers={"Content-Disposition": f'attachment; filename="{doc.filename}"',

@@ -21,10 +21,13 @@ def start(data_dir: Path, *, persistent: bool = True) -> tuple[str, str]:
     admin = create_engine(f"postgresql+psycopg://postgres:@{hostport}/postgres",
                           isolation_level="AUTOCOMMIT")
     with admin.connect() as conn:
+        # Mirror hosted Postgres (Neon/RDS): the schema owner is NOT a superuser.
+        if not conn.scalar(text("select 1 from pg_roles where rolname = 'tesorero_owner'")):
+            conn.execute(text("create role tesorero_owner login createrole nosuperuser"))
         if not conn.scalar(text("select 1 from pg_database where datname = 'tesorero'")):
-            conn.execute(text("create database tesorero"))
+            conn.execute(text("create database tesorero owner tesorero_owner"))
     admin.dispose()
-    owner = f"postgresql+psycopg://postgres:@{hostport}/tesorero"
+    owner = f"postgresql+psycopg://tesorero_owner:@{hostport}/tesorero"
     app = f"postgresql+psycopg://tesorero_app:tesorero_app_dev@{hostport}/tesorero"
     return owner, app
 

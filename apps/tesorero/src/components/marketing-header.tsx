@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Logo, buttonClass } from "@tesorero/ui";
 
-export function MarketingHeader({ dark = false }: { dark?: boolean }) {
+export function MarketingHeader({ dark = false, overlay = false }: { dark?: boolean; overlay?: boolean }) {
   return (
-    <header className={dark ? "bg-forest-900" : "border-b border-line bg-white"}>
+    <header className={overlay ? "absolute inset-x-0 top-0 z-20" : dark ? "bg-forest-900" : "border-b border-line bg-white"}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Link href="/" aria-label="Tesorero.ai, inicio"><Logo inverted={dark} /></Link>
         <nav className="flex items-center gap-1 text-sm sm:gap-2" aria-label="Principal">
