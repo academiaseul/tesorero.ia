@@ -5,19 +5,10 @@ import {
 } from "lucide-react";
 import { DemoBanner, Typewriter, buttonClass, clp } from "@tesorero/ui";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing-header";
+import { MagneticPill } from "@/components/magnetic-pill";
 import { ParticleField } from "@/components/particle-field";
 
 const serif = Newsreader({ subsets: ["latin"], weight: ["400", "500"], display: "swap" });
-
-function PillLink({ href, label, icon }: { href: string; label: string; icon: React.ReactNode }) {
-  return (
-    <Link href={href}
-      className="group inline-flex h-14 items-center gap-4 rounded-full border border-white/70 py-2 pl-6 pr-2 text-base text-white transition hover:border-mint-400 hover:bg-white/5">
-      {label}
-      <span className="grid h-10 w-10 place-items-center rounded-full bg-mint-500 text-forest-950 transition group-hover:translate-x-0.5">{icon}</span>
-    </Link>
-  );
-}
 
 const PILLARS = [
   { icon: FileCheck2, title: "Impuestos", text: "Tu F29 preparado cada mes, explicado en simple." },
@@ -64,8 +55,8 @@ export default function Landing() {
               />
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
-              <PillLink href="/registro" label="Comienza tu contabilidad" icon={<ArrowRight className="h-4 w-4" aria-hidden />} />
-              <PillLink href="/ingresar" label="Ver la demo" icon={<ArrowUpRight className="h-4 w-4" aria-hidden />} />
+              <MagneticPill href="/registro" label="Comienza tu contabilidad" />
+              <MagneticPill href="/ingresar" label="Ver la demo" icon="up-right" />
             </div>
             <div className={`font-mono mt-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-white/10 pt-5 text-[11px] uppercase tracking-[0.2em] text-white/45`}>
               <span>F29 · IVA · Honorarios</span>
