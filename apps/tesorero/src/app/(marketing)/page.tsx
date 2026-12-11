@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { Newsreader } from "next/font/google";
+import { Geist_Mono, Newsreader } from "next/font/google";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bot, FileCheck2, FileText, Lock, ShieldCheck, Sparkles, UsersRound,
 } from "lucide-react";
 import { DemoBanner, buttonClass, clp } from "@tesorero/ui";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing-header";
 import { ParticleField } from "@/components/particle-field";
+import { Typewriter } from "@/components/typewriter";
 
+const mono = Geist_Mono({ subsets: ["latin"], weight: ["400"], display: "swap" });
 const serif = Newsreader({ subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 
 function PillLink({ href, label, icon }: { href: string; label: string; icon: React.ReactNode }) {
@@ -51,18 +53,27 @@ export default function Landing() {
           <ParticleField className="absolute inset-0 -z-10 h-full w-full" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_70%,rgba(5,11,9,0.7)_0%,rgba(5,11,9,0.2)_40%,transparent_65%)]" />
           <div className="mx-auto w-full max-w-6xl px-5 pb-20 pt-32">
-            <p className="text-xs font-medium uppercase tracking-[0.22em] text-mint-400/90">Contabilidad simplificada · Chile</p>
+            <p className={`${mono.className} text-xs uppercase tracking-[0.24em] text-mint-400/90`}>
+              <Typewriter text="Contabilidad simplificada · Chile" speed={45} />
+            </p>
             <h1 className={`${serif.className} mt-6 max-w-4xl text-5xl leading-[1.02] tracking-[-0.01em] sm:text-7xl lg:text-[5.5rem]`}>
               Dedícate a crecer.<br />Nosotros a tus números.
             </h1>
             <p className="mt-7 max-w-xl text-base text-white/70 sm:text-lg">
-              Ingresos, gastos e impuestos en un solo lugar, con inteligencia artificial y la firma de contadores expertos de FyR.
+              <Typewriter
+                text="Ingresos, gastos e impuestos en un solo lugar, con inteligencia artificial y la firma de contadores expertos de FyR."
+                delay={1500} speed={18} cursor="hide" cursorClassName="bg-white/60"
+              />
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
               <PillLink href="/registro" label="Comienza tu contabilidad" icon={<ArrowRight className="h-4 w-4" aria-hidden />} />
               <PillLink href="/ingresar" label="Ver la demo" icon={<ArrowUpRight className="h-4 w-4" aria-hidden />} />
             </div>
-            <p className="mt-8 text-sm text-white/50">Desde 1,5 UF al mes · Con el respaldo de FyR Consultores y Auditores</p>
+            <div className={`${mono.className} mt-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-white/10 pt-5 text-[11px] uppercase tracking-[0.2em] text-white/45`}>
+              <span>F29 · IVA · Honorarios</span>
+              <span>Desde 1,5 UF / mes</span>
+              <span>Revisado por FyR Consultores y Auditores</span>
+            </div>
           </div>
         </section>
 
