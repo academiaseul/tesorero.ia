@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { cn } from "../cn";
-import { Typewriter } from "./typewriter";
 
 export function DemoBanner({ className }: { className?: string }) {
   return (
@@ -28,17 +27,15 @@ export function PageHeader({ eyebrow, title, description, action }: {
       <div>
         {eyebrow ? (
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-mint-700">
-            <Typewriter text={eyebrow} speed={30} maxDuration={700} />
+            {eyebrow}
           </p>
         ) : null}
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-forest-900 sm:text-3xl">
-          <Typewriter text={title} delay={250} speed={35} maxDuration={800} />
+          {title}
         </h1>
         {description ? (
           <p className="mt-1.5 text-sm text-ink-muted">
-            {typeof description === "string"
-              ? <Typewriter text={description} delay={600} speed={12} maxDuration={1100} />
-              : description}
+            {description}
           </p>
         ) : null}
       </div>

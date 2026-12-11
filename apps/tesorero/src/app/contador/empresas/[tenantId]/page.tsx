@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, Download, FileText, X } from "lucide-react";
 import {
-  Button, Callout, Card, CardHeader, Typewriter, EmptyState, Field, Input, Stat, Textarea, bytes, clp, date,
+  Button, Callout, Card, CardHeader, EmptyState, Field, Input, Stat, Textarea, bytes, clp, date,
   periodLabel, previousPeriod,
 } from "@tesorero/ui";
 import { f29Transition, reviewDocument } from "@/app/actions";
@@ -46,7 +46,7 @@ export default async function Empresa({ params, searchParams }: {
       </Link>
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl"><Typewriter text={tenant.legal_name} speed={35} maxDuration={900} /></h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{tenant.legal_name}</h1>
           <p className="mt-1 text-sm text-ink-muted">{tenant.rut} · {tenant.giro} · PPM {(tenant.ppm_rate_bp / 100).toString().replace(".", ",")} %</p>
         </div>
         <PeriodPicker current={latest} selected={period} base={`/contador/empresas/${tenantId}`} n={4} />
@@ -63,7 +63,7 @@ export default async function Empresa({ params, searchParams }: {
 
         <div className="space-y-6">
           <Card className="p-5">
-            <h2 className="font-semibold"><Typewriter text="Decisión profesional" speed={30} /></h2>
+            <h2 className="font-semibold">Decisión profesional</h2>
             <p className="mt-1 text-xs text-ink-subtle">Huella de datos: <code className="font-mono">{f29.input_hash.slice(0, 12)}…</code> · reglas {f29.rule_version}</p>
 
             {f29.status === "en_revision" ? (

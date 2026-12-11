@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { UploadCloud } from "lucide-react";
-import { Button, Callout, Card, Field, Select, cn, Typewriter } from "@tesorero/ui";
+import { Button, Callout, Card, Field, Select, cn } from "@tesorero/ui";
 
 const ACCEPT = ".pdf,.xml,.png,.jpg,.jpeg";
 
@@ -39,7 +39,7 @@ export function Uploader({ period }: { period: string }) {
 
   return (
     <Card className="p-5">
-      <h2 className="font-semibold"><Typewriter text="Subir documento" speed={30} /></h2>
+      <h2 className="font-semibold">Subir documento</h2>
       <label
         onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}

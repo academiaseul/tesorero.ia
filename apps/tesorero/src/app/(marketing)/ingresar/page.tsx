@@ -27,9 +27,9 @@ export default async function Ingresar({ searchParams }: { searchParams: Promise
     <main id="contenido" className="mx-auto max-w-4xl px-5 py-12">
       <Link href="/" aria-label="Volver al inicio"><Logo /></Link>
       <p className="mt-10 font-mono text-xs uppercase tracking-[0.2em] text-mint-700"><Typewriter text="Demo · Datos ficticios" cursor="end" /></p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight"><Typewriter text="Ingresa a la demo" delay={300} speed={40} /></h1>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight">Ingresa a la demo</h1>
       <p className="mt-2 text-ink-muted">
-        <Typewriter text="Elige un perfil ficticio. En la demo no hay contraseñas, y nunca se piden claves del SII ni datos bancarios." delay={800} speed={14} />
+        Elige un perfil ficticio. En la demo no hay contraseñas, y nunca se piden claves del SII ni datos bancarios.
       </p>
       <div className="mt-6 space-y-3">
         {expirada ? <Callout tone="warn">Tu sesión expiró. Vuelve a ingresar.</Callout> : null}
@@ -43,9 +43,9 @@ export default async function Ingresar({ searchParams }: { searchParams: Promise
             <section key={kind} aria-labelledby={`g-${kind}`}>
               <div className="flex items-center gap-2">
                 <Icon className="h-4 w-4 text-forest-600" aria-hidden />
-                <h2 id={`g-${kind}`} className="font-semibold"><Typewriter text={title} delay={i * 250} speed={35} /></h2>
+                <h2 id={`g-${kind}`} className="font-semibold">{title}</h2>
               </div>
-              <p className="mt-1 text-sm text-ink-muted"><Typewriter text={text} delay={i * 250 + 300} speed={14} /></p>
+              <p className="mt-1 text-sm text-ink-muted">{text}</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {group.map((u) => (
                   <form key={u.id} action={demoLogin.bind(null, u.email)}>

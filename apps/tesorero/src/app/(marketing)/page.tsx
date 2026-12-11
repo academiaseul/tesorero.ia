@@ -55,7 +55,7 @@ export default function Landing() {
               <Typewriter text="Contabilidad simplificada · Chile" speed={45} cursor="end" cursorClassName="bg-mint-400" />
             </p>
             <h1 className={`${serif.className} mt-6 max-w-4xl text-5xl leading-[1.02] tracking-[-0.01em] sm:text-7xl lg:text-[5.5rem]`}>
-              <Typewriter text={"Dedícate a crecer.\nNosotros a tus números."} delay={500} speed={40} maxDuration={1100} cursorClassName="bg-mint-400" />
+              Dedícate a crecer.<br />Nosotros a tus números.
             </h1>
             <p className="mt-7 max-w-xl text-base text-white/70 sm:text-lg">
               <Typewriter
@@ -81,8 +81,8 @@ export default function Landing() {
             {PILLARS.map(({ icon: Icon, title, text }) => (
               <div key={title} className="bg-[#050b09] p-7">
                 <Icon className="h-5 w-5 text-mint-500" aria-hidden />
-                <p className="mt-4 font-semibold"><Typewriter text={title} speed={30} /></p>
-                <p className="mt-1 text-sm text-white/60"><Typewriter text={text} delay={300} speed={14} maxDuration={1000} /></p>
+                <p className="mt-4 font-semibold">{title}</p>
+                <p className="mt-1 text-sm text-white/60">{text}</p>
               </div>
             ))}
           </div>
@@ -93,9 +93,9 @@ export default function Landing() {
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[1fr_1.1fr]">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-500"><Typewriter text="Tu negocio en una pantalla" /></p>
-              <h2 className={`${serif.className} mt-3 text-4xl leading-tight sm:text-5xl`}><Typewriter text="Claridad mensual, sin planillas." delay={400} speed={35} /></h2>
+              <h2 className={`${serif.className} mt-3 text-4xl leading-tight sm:text-5xl`}>Claridad mensual, sin planillas.</h2>
               <p className="mt-4 max-w-md text-forest-100/80">
-                <Typewriter text="Ves cuánto vendiste, cuánto gastaste y cuánto pagarás de impuestos, explicado en simple y revisado por tu contador." delay={900} speed={14} />
+                Ves cuánto vendiste, cuánto gastaste y cuánto pagarás de impuestos, explicado en simple y revisado por tu contador.
               </p>
             </div>
             <ProductPreview />
@@ -106,14 +106,14 @@ export default function Landing() {
         <section className="mx-auto max-w-6xl px-5 py-20">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-700"><Typewriter text="Cómo funciona" /></p>
           <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-            <Typewriter text="Del documento suelto a tus impuestos al día, sin digitar." delay={300} speed={30} />
+            Del documento suelto a tus impuestos al día, sin digitar.
           </h2>
           <ol className="mt-10 grid gap-6 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.n} className="rounded-2xl border border-line bg-white p-6">
                 <span className="tabular text-sm font-semibold text-mint-700">{s.n}</span>
-                <p className="mt-3 text-lg font-semibold"><Typewriter text={s.title} delay={i * 250} speed={30} /></p>
-                <p className="mt-2 text-sm text-ink-muted"><Typewriter text={s.text} delay={i * 250 + 400} speed={14} maxDuration={1100} /></p>
+                <p className="mt-3 text-lg font-semibold">{s.title}</p>
+                <p className="mt-2 text-sm text-ink-muted">{s.text}</p>
               </li>
             ))}
           </ol>
@@ -124,17 +124,17 @@ export default function Landing() {
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[1fr_1.4fr]">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-700"><Typewriter text="Tecnología con criterio profesional" /></p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl"><Typewriter text="La IA hace la primera pasada. Un contador aprueba todo." delay={300} speed={30} /></h2>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">La IA hace la primera pasada. Un contador aprueba todo.</h2>
               <p className="mt-4 text-ink-muted">
-                <Typewriter text="Tesorero.ai combina la experiencia de FyR Consultores y Auditores con tecnología que elimina la digitación, para que tengas atención personal sin pagar por horas de trabajo manual." delay={900} speed={12} />
+                Tesorero.ai combina la experiencia de FyR Consultores y Auditores con tecnología que elimina la digitación, para que tengas atención personal sin pagar por horas de trabajo manual.
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {TRUST.map(({ icon: Icon, title, text }, i) => (
                 <div key={title} className="rounded-2xl bg-canvas p-5">
                   <Icon className="h-5 w-5 text-forest-700" aria-hidden />
-                  <p className="mt-3 font-semibold"><Typewriter text={title} delay={i * 200} speed={30} /></p>
-                  <p className="mt-1 text-sm text-ink-muted"><Typewriter text={text} delay={i * 200 + 350} speed={14} maxDuration={1000} /></p>
+                  <p className="mt-3 font-semibold">{title}</p>
+                  <p className="mt-1 text-sm text-ink-muted">{text}</p>
                 </div>
               ))}
             </div>
@@ -145,15 +145,15 @@ export default function Landing() {
         <section className="bg-forest-900 text-white">
           <div className="mx-auto max-w-6xl px-5 py-20">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-500"><Typewriter text="Nuestra visión · 2027–2030" /></p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl"><Typewriter text={"Hecho en Chile.\nPensado para el mundo."} delay={300} speed={35} /></h2>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Hecho en Chile.<br />Pensado para el mundo.</h2>
             <p className="mt-4 max-w-2xl text-forest-100/90">
-              <Typewriter text="Transformar la contabilidad y la gestión financiera combinando excelencia profesional, inteligencia artificial y tecnología de clase mundial." delay={900} speed={12} />
+              Transformar la contabilidad y la gestión financiera combinando excelencia profesional, inteligencia artificial y tecnología de clase mundial.
             </p>
             <dl className="mt-10 grid gap-6 border-t border-white/10 pt-8 sm:grid-cols-3">
               {[["01", "Excelencia profesional"], ["02", "Tecnología nativa en IA"], ["03", "Escalabilidad global"]].map(([n, t], i) => (
                 <div key={n}>
                   <dt className="tabular text-2xl font-semibold text-mint-500">{n}</dt>
-                  <dd className="mt-1 text-sm"><Typewriter text={t} delay={i * 250} speed={30} /></dd>
+                  <dd className="mt-1 text-sm">{t}</dd>
                 </div>
               ))}
             </dl>
@@ -162,8 +162,8 @@ export default function Landing() {
 
         {/* CTA */}
         <section className="mx-auto max-w-6xl px-5 py-20 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight"><Typewriter text="Ordena tu contabilidad este mes." speed={35} /></h2>
-          <p className="mt-3 text-ink-muted"><Typewriter text="Planes desde 1,5 UF mensuales. Sin contratos de permanencia." delay={700} speed={18} /></p>
+          <h2 className="text-3xl font-semibold tracking-tight">Ordena tu contabilidad este mes.</h2>
+          <p className="mt-3 text-ink-muted">Planes desde 1,5 UF mensuales. Sin contratos de permanencia.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/registro" className={buttonClass("primary", "lg")}>Comienza tu contabilidad</Link>
             <Link href="/planes" className={buttonClass("secondary", "lg")}>Ver planes</Link>
