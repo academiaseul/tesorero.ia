@@ -76,10 +76,10 @@ class MockEmissoAdapter:
             add("income", "nota_credito_emitida", f"{month}{901}", rng.choice(CUSTOMERS),
                 synthetic(rng), net, 0, "ventas")
 
-        n_purchases = max(1, int(rng.randint(3, 7) * (last_day / 30)))
+        n_purchases = max(1, int(rng.randint(4, 8) * (last_day / 30)))
         for i in range(n_purchases):
             supplier, category = rng.choice(SUPPLIERS)
-            net = int(scale * rng.uniform(0.08, 0.35) / 100) * 100
+            net = int(scale * rng.uniform(0.15, 0.55) / 100) * 100
             add("expense", "factura_compra", f"C{month}{i + 501}", supplier, synthetic(rng),
                 net, 0, category)
 

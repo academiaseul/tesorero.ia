@@ -110,8 +110,9 @@ class ScriptedLLM:
             return (f"Para {period_label}, tu F29 está {status}. El total estimado a pagar es "
                     f"{clp(f['total_to_pay'])}: IVA {clp(f['iva_due'])}, PPM {clp(f['ppm'])} y "
                     f"retenciones {clp(f['retention'])}. Tu IVA débito es "
-                    f"{clp(f['debits'])} y tu crédito {clp(f['credits'])}. Este cálculo es un "
-                    "borrador hasta que tu contador lo apruebe.")
+                    f"{clp(f['debits'])} y tu crédito {clp(f['credits'])}."
+                    + ("" if f["status"] in ("aprobado", "declarado") else
+                       " Este cálculo es un borrador hasta que tu contador lo apruebe."))
         if template == "summary":
             s = r["period_summary"]
             return (f"En {period_label} registras ingresos por {clp(s['income'])} y gastos por "
