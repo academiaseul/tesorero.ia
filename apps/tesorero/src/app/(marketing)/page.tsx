@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Newsreader } from "next/font/google";
 import {
-  ArrowRight, ArrowUpRight, BadgeCheck, Bot, FileCheck2, FileText, Lock, ShieldCheck, Sparkles, UsersRound,
+  BadgeCheck, Bot, Database, Eye, FileCheck2, KeyRound, Lock, ScrollText, ShieldCheck, Sparkles, UsersRound,
 } from "lucide-react";
 import { DemoBanner, Typewriter, buttonClass, clp } from "@tesorero/ui";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing-header";
@@ -22,11 +22,19 @@ const STEPS = [
   { n: "03", title: "Tu contador revisa y aprueba", text: "Un profesional de FyR valida cada cifra antes de que declares. Siempre." },
 ];
 
-const TRUST = [
-  { icon: BadgeCheck, title: "La IA propone, tu contador decide", text: "Ningún impuesto se declara sin la aprobación de un profesional." },
-  { icon: FileText, title: "Cada cifra con respaldo", text: "Cada línea del F29 se puede rastrear hasta el documento que la originó." },
-  { icon: Lock, title: "Tus datos, solo tuyos", text: "Aislamiento por empresa en la base de datos y registro de cada acceso." },
-  { icon: ShieldCheck, title: "Nunca pedimos tu clave", text: "En este prototipo no se solicitan claves del SII ni datos bancarios." },
+const SECURITY = [
+  { icon: Database, tag: "Aislamiento", title: "Cada empresa, separada en la base de datos",
+    text: "La separación la impone la propia base de datos, no solo la aplicación. Ni la administración de la plataforma puede ver tus libros." },
+  { icon: KeyRound, tag: "Credenciales", title: "Nunca pedimos tus claves",
+    text: "No solicitamos tu clave tributaria del SII, Clave Única ni datos de acceso bancario." },
+  { icon: Eye, tag: "Solo lectura", title: "Integraciones que solo leen",
+    text: "Las conexiones traen tus documentos, pero ninguna puede declarar, firmar ni pagar en tu nombre." },
+  { icon: ScrollText, tag: "Trazabilidad", title: "Registro que no se puede borrar",
+    text: "Cada acceso y aprobación queda registrado: quién, qué y cuándo. El registro no se puede editar ni eliminar." },
+  { icon: BadgeCheck, tag: "Control profesional", title: "La IA propone, FyR decide",
+    text: "Cada cifra sale de un motor de cálculo verificable y un contador de FyR la aprueba antes de declarar." },
+  { icon: Lock, tag: "Privacidad", title: "Diseñado conforme a la Ley 21.719",
+    text: "Conexiones cifradas, acceso mínimo necesario y tus datos usados solo para tu contabilidad." },
 ];
 
 export default function Landing() {
@@ -42,6 +50,12 @@ export default function Landing() {
           <ParticleField className="absolute inset-0 -z-10 h-full w-full" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_70%,rgba(5,11,9,0.7)_0%,rgba(5,11,9,0.2)_40%,transparent_65%)]" />
           <div className="mx-auto w-full max-w-6xl px-5 pb-20 pt-32">
+            <a href="#seguridad"
+              className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] py-1.5 pl-1.5 pr-4 text-sm text-white/80 backdrop-blur transition hover:border-mint-400/50 hover:text-white">
+              <span className="rounded-full bg-mint-500 px-2 py-0.5 text-xs font-semibold text-forest-950">FyR</span>
+              Powered by FyR · Seguridad y privacidad para tu empresa
+              <ShieldCheck className="h-4 w-4 text-mint-400" aria-hidden />
+            </a>
             <p className={`font-mono text-xs uppercase tracking-[0.24em] text-mint-400/90`}>
               <Typewriter text="Contabilidad simplificada · Chile" speed={45} cursor="end" cursorClassName="bg-mint-400" />
             </p>
@@ -61,7 +75,8 @@ export default function Landing() {
             <div className={`font-mono mt-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-white/10 pt-5 text-[11px] uppercase tracking-[0.2em] text-white/45`}>
               <span>F29 · IVA · Honorarios</span>
               <span>Desde 1,5 UF / mes</span>
-              <span>Revisado por FyR Consultores y Auditores</span>
+              <span>Datos aislados por empresa</span>
+              <span>Powered by FyR</span>
             </div>
           </div>
         </section>
@@ -110,25 +125,33 @@ export default function Landing() {
           </ol>
         </section>
 
-        {/* Trust */}
-        <section className="border-y border-line bg-white">
-          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[1fr_1.4fr]">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-700"><Typewriter text="Tecnología con criterio profesional" /></p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">La IA hace la primera pasada. Un contador aprueba todo.</h2>
-              <p className="mt-4 text-ink-muted">
-                Tesorero.ai combina la experiencia de FyR Consultores y Auditores con tecnología que elimina la digitación, para que tengas atención personal sin pagar por horas de trabajo manual.
+        {/* Security & privacy — powered by FyR */}
+        <section id="seguridad" className="scroll-mt-16 bg-[#050b09] text-white">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 lg:grid-cols-[1fr_1.5fr]">
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-400"><Typewriter text="Powered by FyR" cursor="end" cursorClassName="bg-mint-400" /></p>
+              <h2 className={`${serif.className} mt-4 text-4xl leading-[1.05] sm:text-5xl`}>Seguridad y privacidad para tu empresa.</h2>
+              <p className="mt-5 max-w-md text-white/65">
+                Tesorero.ai combina la experiencia de FyR Consultores y Auditores con tecnología que elimina la digitación. Tu información se trata con el mismo criterio que una auditoría.
               </p>
+              <FyrSeal className="mt-8" />
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {TRUST.map(({ icon: Icon, title, text }, i) => (
-                <div key={title} className="rounded-2xl bg-canvas p-5">
-                  <Icon className="h-5 w-5 text-forest-700" aria-hidden />
-                  <p className="mt-3 font-semibold">{title}</p>
-                  <p className="mt-1 text-sm text-ink-muted">{text}</p>
-                </div>
+            <ul className="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2">
+              {SECURITY.map(({ icon: Icon, tag, title, text }, i) => (
+                <li key={tag} className="group relative bg-[#050b09] p-6 transition-colors duration-300 hover:bg-[#0a1611]">
+                  <div className="flex items-center justify-between">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-mint-400 transition-colors group-hover:border-mint-400/40">
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/35">
+                      {String(i + 1).padStart(2, "0")} · {tag}
+                    </span>
+                  </div>
+                  <p className="mt-5 font-semibold">{title}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-white/60">{text}</p>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
@@ -200,6 +223,23 @@ function ProductPreview() {
           Para noviembre, tu F29 estimado es <strong>{clp(182_340)}</strong>. María, tu contadora, ya lo está revisando.
         </p>
       </div>
+    </div>
+  );
+}
+
+/** "Powered by FyR" seal: who stands behind every figure. */
+function FyrSeal({ className = "" }: { className?: string }) {
+  return (
+    <div className={`flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 ${className}`}>
+      <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-mint-500 font-semibold tracking-tight text-forest-950">
+        FyR
+      </span>
+      <div className="min-w-0">
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mint-400/80">Powered by</p>
+        <p className="font-semibold">FyR Consultores y Auditores</p>
+        <p className="text-sm text-white/55">Supervisión profesional de cada cierre</p>
+      </div>
+      <ShieldCheck className="ml-auto h-5 w-5 shrink-0 text-mint-400" aria-hidden />
     </div>
   );
 }

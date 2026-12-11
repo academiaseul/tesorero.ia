@@ -7,6 +7,7 @@ export function MarketingHeader({ dark = false, overlay = false }: { dark?: bool
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Link href="/" aria-label="Tesorero.ai, inicio"><Logo inverted={dark} /></Link>
         <nav className="flex items-center gap-1 text-sm sm:gap-2" aria-label="Principal">
+          <Link href="/#seguridad" className={dark ? "hidden rounded-lg px-3 py-2 text-forest-100 hover:text-white sm:inline" : "hidden rounded-lg px-3 py-2 text-ink-muted hover:text-forest-900 sm:inline"}>Seguridad</Link>
           <Link href="/planes" className={dark ? "rounded-lg px-3 py-2 text-forest-100 hover:text-white" : "rounded-lg px-3 py-2 text-ink-muted hover:text-forest-900"}>Planes</Link>
           <Link href="/ingresar" className={dark ? "rounded-lg px-3 py-2 text-forest-100 hover:text-white" : "rounded-lg px-3 py-2 text-ink-muted hover:text-forest-900"}>Ingresar</Link>
           <Link href="/registro" className={buttonClass("primary", "sm", "ml-1 hidden sm:inline-flex")}>Comenzar</Link>
