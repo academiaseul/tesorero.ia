@@ -1,0 +1,43 @@
+/* Tesorero.ai design tokens. Imported by every app after `@import "tailwindcss"`. */
+@theme {
+  --color-forest-950: #0a1a15;
+  --color-forest-900: #102820;
+  --color-forest-800: #173a2f;
+  --color-forest-700: #1f4d3e;
+  --color-forest-600: #2a6652;
+  --color-forest-100: #dfe9e4;
+  --color-forest-50: #edf3f0;
+  --color-mint-500: #58e4aa;
+  --color-mint-400: #7aebbd;
+  --color-mint-300: #a6f2d2;
+  --color-mint-100: #dcfaec;
+  --color-mint-700: #1d8a5f;
+  --color-canvas: #f4f7f5;
+  --color-ink: #102820;
+  --color-ink-muted: #4d6159;
+  --color-ink-subtle: #6f8179;
+  --color-line: #dbe3df;
+  --color-warn-100: #fdf3d7;
+  --color-warn-700: #8a5a00;
+  --color-danger-100: #fde4e1;
+  --color-danger-700: #a0281b;
+  --color-info-100: #e2ecfb;
+  --color-info-700: #1f4f9a;
+
+  --font-sans: var(--font-geist-sans), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(16 40 32 / 0.04), 0 1px 1px rgb(16 40 32 / 0.03);
+  --shadow-pop: 0 12px 32px -12px rgb(16 40 32 / 0.25);
+}
+
+@layer base {
+  html { color: var(--color-ink); background: var(--color-canvas); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--color-mint-700); outline-offset: 2px; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
