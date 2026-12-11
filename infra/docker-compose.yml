@@ -1,0 +1,27 @@
+# Local stack. Not a production configuration.
+name: tesorero
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tesorero
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+  api:
+    build: ../services/api
+    environment:
+      DATABASE_URL: postgresql+psycopg://tesorero_app:tesorero_app_dev@db:5432/tesorero
+      OWNER_DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/tesorero
+      JWT_SECRET: local-docker-only-secret-change-me-0000
+      DEMO_MODE: "true"
+      STORAGE_DIR: /tmp/storage
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  pgdata:
