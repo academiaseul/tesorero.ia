@@ -54,13 +54,17 @@ Products in this monorepo:
 - Monetary values are integers in CLP (no floats). Rounding follows the SII rule configured per rule version.
 - New external integrations: add an interface in `services/api/app/integrations/ports.py` and a mock adapter first.
 
-## Commands (once Sprint 0 is scaffolded)
+## Commands
+
+See README.md. Short version:
 
 ```
 pnpm install
-pnpm dev                  # all web apps
-docker compose up -d db   # postgres + minio
-cd services/api && uv run alembic upgrade head && uv run python -m app.seed && uv run fastapi dev
-pnpm test                 # web tests
-cd services/api && uv run pytest
+cd services/api && uv sync && uv run python -m app.devdb && uv run alembic upgrade head && uv run python -m app.seed
+uv run uvicorn app.main:app --port 8000      # API
+pnpm --filter @tesorero/web dev              # http://localhost:3000
+pnpm lint && pnpm typecheck && pnpm test     # web checks
+cd services/api && uv run ruff check app tests && uv run pytest
 ```
+
+`app.devdb` starts an embedded PostgreSQL 16 (no Docker needed). Reset demo data with `uv run python -m app.seed --reset`.
