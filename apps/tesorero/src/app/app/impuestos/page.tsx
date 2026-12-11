@@ -1,5 +1,5 @@
 import { CheckCircle2, Circle, Send } from "lucide-react";
-import { Button, Callout, Card, PageHeader, cn, date, periodLabel, previousPeriod } from "@tesorero/ui";
+import { Button, Callout, Card, PageHeader, cn, date, periodLabel, previousPeriod, Typewriter } from "@tesorero/ui";
 import { f29Transition } from "@/app/actions";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { F29View } from "@/components/f29-view";
@@ -35,7 +35,7 @@ export default async function Impuestos({ searchParams }: { searchParams: Promis
         <F29View f29={f29} />
         <div className="space-y-6">
           <Card className="p-5">
-            <h2 className="font-semibold">Estado de tu cierre</h2>
+            <h2 className="font-semibold"><Typewriter text="Estado de tu cierre" speed={30} /></h2>
             <ol className="mt-4 space-y-4">
               {STEPS.map((s, i) => (
                 <li key={s.key} className="flex gap-3">
@@ -53,7 +53,7 @@ export default async function Impuestos({ searchParams }: { searchParams: Promis
           ) : null}
           {f29.status === "borrador" && isOwner ? (
             <Card className="p-5">
-              <h2 className="font-semibold">¿Está todo?</h2>
+              <h2 className="font-semibold"><Typewriter text="¿Está todo?" speed={30} /></h2>
               <p className="mt-1 text-sm text-ink-muted">Cuando envíes tu cierre, el período queda bloqueado mientras tu contador lo revisa.</p>
               <ActionForm action={f29Transition} className="mt-4">
                                   <>

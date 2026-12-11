@@ -41,3 +41,7 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 }
+
+/* Typewriter cursor */
+@keyframes tz-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+.tz-cursor { animation: tz-blink 1s steps(1) infinite; }

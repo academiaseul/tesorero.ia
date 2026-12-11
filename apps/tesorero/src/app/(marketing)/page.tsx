@@ -1,14 +1,12 @@
 import Link from "next/link";
-import { Geist_Mono, Newsreader } from "next/font/google";
+import { Newsreader } from "next/font/google";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Bot, FileCheck2, FileText, Lock, ShieldCheck, Sparkles, UsersRound,
 } from "lucide-react";
-import { DemoBanner, buttonClass, clp } from "@tesorero/ui";
+import { DemoBanner, Typewriter, buttonClass, clp } from "@tesorero/ui";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing-header";
 import { ParticleField } from "@/components/particle-field";
-import { Typewriter } from "@/components/typewriter";
 
-const mono = Geist_Mono({ subsets: ["latin"], weight: ["400"], display: "swap" });
 const serif = Newsreader({ subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 
 function PillLink({ href, label, icon }: { href: string; label: string; icon: React.ReactNode }) {
@@ -53,23 +51,23 @@ export default function Landing() {
           <ParticleField className="absolute inset-0 -z-10 h-full w-full" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_70%,rgba(5,11,9,0.7)_0%,rgba(5,11,9,0.2)_40%,transparent_65%)]" />
           <div className="mx-auto w-full max-w-6xl px-5 pb-20 pt-32">
-            <p className={`${mono.className} text-xs uppercase tracking-[0.24em] text-mint-400/90`}>
-              <Typewriter text="Contabilidad simplificada · Chile" speed={45} />
+            <p className={`font-mono text-xs uppercase tracking-[0.24em] text-mint-400/90`}>
+              <Typewriter text="Contabilidad simplificada · Chile" speed={45} cursor="end" cursorClassName="bg-mint-400" />
             </p>
             <h1 className={`${serif.className} mt-6 max-w-4xl text-5xl leading-[1.02] tracking-[-0.01em] sm:text-7xl lg:text-[5.5rem]`}>
-              Dedícate a crecer.<br />Nosotros a tus números.
+              <Typewriter text={"Dedícate a crecer.\nNosotros a tus números."} delay={500} speed={40} maxDuration={1100} cursorClassName="bg-mint-400" />
             </h1>
             <p className="mt-7 max-w-xl text-base text-white/70 sm:text-lg">
               <Typewriter
                 text="Ingresos, gastos e impuestos en un solo lugar, con inteligencia artificial y la firma de contadores expertos de FyR."
-                delay={1500} speed={18} cursor="hide" cursorClassName="bg-white/60"
+                delay={1500} speed={18} maxDuration={2600} cursorClassName="bg-white/60"
               />
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
               <PillLink href="/registro" label="Comienza tu contabilidad" icon={<ArrowRight className="h-4 w-4" aria-hidden />} />
               <PillLink href="/ingresar" label="Ver la demo" icon={<ArrowUpRight className="h-4 w-4" aria-hidden />} />
             </div>
-            <div className={`${mono.className} mt-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-white/10 pt-5 text-[11px] uppercase tracking-[0.2em] text-white/45`}>
+            <div className={`font-mono mt-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-white/10 pt-5 text-[11px] uppercase tracking-[0.2em] text-white/45`}>
               <span>F29 · IVA · Honorarios</span>
               <span>Desde 1,5 UF / mes</span>
               <span>Revisado por FyR Consultores y Auditores</span>
@@ -83,8 +81,8 @@ export default function Landing() {
             {PILLARS.map(({ icon: Icon, title, text }) => (
               <div key={title} className="bg-[#050b09] p-7">
                 <Icon className="h-5 w-5 text-mint-500" aria-hidden />
-                <p className="mt-4 font-semibold">{title}</p>
-                <p className="mt-1 text-sm text-white/60">{text}</p>
+                <p className="mt-4 font-semibold"><Typewriter text={title} speed={30} /></p>
+                <p className="mt-1 text-sm text-white/60"><Typewriter text={text} delay={300} speed={14} maxDuration={1000} /></p>
               </div>
             ))}
           </div>
@@ -94,10 +92,10 @@ export default function Landing() {
         <section className="bg-forest-900 text-white">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[1fr_1.1fr]">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mint-500">Tu negocio en una pantalla</p>
-              <h2 className={`${serif.className} mt-3 text-4xl leading-tight sm:text-5xl`}>Claridad mensual, sin planillas.</h2>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-500"><Typewriter text="Tu negocio en una pantalla" /></p>
+              <h2 className={`${serif.className} mt-3 text-4xl leading-tight sm:text-5xl`}><Typewriter text="Claridad mensual, sin planillas." delay={400} speed={35} /></h2>
               <p className="mt-4 max-w-md text-forest-100/80">
-                Ves cuánto vendiste, cuánto gastaste y cuánto pagarás de impuestos, explicado en simple y revisado por tu contador.
+                <Typewriter text="Ves cuánto vendiste, cuánto gastaste y cuánto pagarás de impuestos, explicado en simple y revisado por tu contador." delay={900} speed={14} />
               </p>
             </div>
             <ProductPreview />
@@ -106,16 +104,16 @@ export default function Landing() {
 
         {/* How it works */}
         <section className="mx-auto max-w-6xl px-5 py-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mint-700">Cómo funciona</p>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-700"><Typewriter text="Cómo funciona" /></p>
           <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-            Del documento suelto a tus impuestos al día, sin digitar.
+            <Typewriter text="Del documento suelto a tus impuestos al día, sin digitar." delay={300} speed={30} />
           </h2>
           <ol className="mt-10 grid gap-6 md:grid-cols-3">
-            {STEPS.map((s) => (
+            {STEPS.map((s, i) => (
               <li key={s.n} className="rounded-2xl border border-line bg-white p-6">
                 <span className="tabular text-sm font-semibold text-mint-700">{s.n}</span>
-                <p className="mt-3 text-lg font-semibold">{s.title}</p>
-                <p className="mt-2 text-sm text-ink-muted">{s.text}</p>
+                <p className="mt-3 text-lg font-semibold"><Typewriter text={s.title} delay={i * 250} speed={30} /></p>
+                <p className="mt-2 text-sm text-ink-muted"><Typewriter text={s.text} delay={i * 250 + 400} speed={14} maxDuration={1100} /></p>
               </li>
             ))}
           </ol>
@@ -125,19 +123,18 @@ export default function Landing() {
         <section className="border-y border-line bg-white">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[1fr_1.4fr]">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mint-700">Tecnología con criterio profesional</p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">La IA hace la primera pasada. Un contador aprueba todo.</h2>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-700"><Typewriter text="Tecnología con criterio profesional" /></p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl"><Typewriter text="La IA hace la primera pasada. Un contador aprueba todo." delay={300} speed={30} /></h2>
               <p className="mt-4 text-ink-muted">
-                Tesorero.ai combina la experiencia de FyR Consultores y Auditores con tecnología que elimina la digitación,
-                para que tengas atención personal sin pagar por horas de trabajo manual.
+                <Typewriter text="Tesorero.ai combina la experiencia de FyR Consultores y Auditores con tecnología que elimina la digitación, para que tengas atención personal sin pagar por horas de trabajo manual." delay={900} speed={12} />
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              {TRUST.map(({ icon: Icon, title, text }) => (
+              {TRUST.map(({ icon: Icon, title, text }, i) => (
                 <div key={title} className="rounded-2xl bg-canvas p-5">
                   <Icon className="h-5 w-5 text-forest-700" aria-hidden />
-                  <p className="mt-3 font-semibold">{title}</p>
-                  <p className="mt-1 text-sm text-ink-muted">{text}</p>
+                  <p className="mt-3 font-semibold"><Typewriter text={title} delay={i * 200} speed={30} /></p>
+                  <p className="mt-1 text-sm text-ink-muted"><Typewriter text={text} delay={i * 200 + 350} speed={14} maxDuration={1000} /></p>
                 </div>
               ))}
             </div>
@@ -147,16 +144,16 @@ export default function Landing() {
         {/* Vision */}
         <section className="bg-forest-900 text-white">
           <div className="mx-auto max-w-6xl px-5 py-20">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mint-500">Nuestra visión · 2027–2030</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Hecho en Chile.<br />Pensado para el mundo.</h2>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-500"><Typewriter text="Nuestra visión · 2027–2030" /></p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl"><Typewriter text={"Hecho en Chile.\nPensado para el mundo."} delay={300} speed={35} /></h2>
             <p className="mt-4 max-w-2xl text-forest-100/90">
-              Transformar la contabilidad y la gestión financiera combinando excelencia profesional, inteligencia artificial y tecnología de clase mundial.
+              <Typewriter text="Transformar la contabilidad y la gestión financiera combinando excelencia profesional, inteligencia artificial y tecnología de clase mundial." delay={900} speed={12} />
             </p>
             <dl className="mt-10 grid gap-6 border-t border-white/10 pt-8 sm:grid-cols-3">
-              {[["01", "Excelencia profesional"], ["02", "Tecnología nativa en IA"], ["03", "Escalabilidad global"]].map(([n, t]) => (
+              {[["01", "Excelencia profesional"], ["02", "Tecnología nativa en IA"], ["03", "Escalabilidad global"]].map(([n, t], i) => (
                 <div key={n}>
                   <dt className="tabular text-2xl font-semibold text-mint-500">{n}</dt>
-                  <dd className="mt-1 text-sm">{t}</dd>
+                  <dd className="mt-1 text-sm"><Typewriter text={t} delay={i * 250} speed={30} /></dd>
                 </div>
               ))}
             </dl>
@@ -165,8 +162,8 @@ export default function Landing() {
 
         {/* CTA */}
         <section className="mx-auto max-w-6xl px-5 py-20 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight">Ordena tu contabilidad este mes.</h2>
-          <p className="mt-3 text-ink-muted">Planes desde 1,5 UF mensuales. Sin contratos de permanencia.</p>
+          <h2 className="text-3xl font-semibold tracking-tight"><Typewriter text="Ordena tu contabilidad este mes." speed={35} /></h2>
+          <p className="mt-3 text-ink-muted"><Typewriter text="Planes desde 1,5 UF mensuales. Sin contratos de permanencia." delay={700} speed={18} /></p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/registro" className={buttonClass("primary", "lg")}>Comienza tu contabilidad</Link>
             <Link href="/planes" className={buttonClass("secondary", "lg")}>Ver planes</Link>

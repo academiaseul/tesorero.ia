@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo, buttonClass } from "@tesorero/ui";
+import { Logo, Typewriter, buttonClass } from "@tesorero/ui";
 
 export function MarketingHeader({ dark = false, overlay = false }: { dark?: boolean; overlay?: boolean }) {
   return (
@@ -23,7 +23,7 @@ export function MarketingFooter() {
         <div>
           <Logo inverted />
           <p className="mt-4 max-w-sm text-sm text-forest-100/80">
-            Contabilidad simplificada para pymes e independientes en Chile, con el respaldo profesional de FyR Consultores y Auditores.
+            <Typewriter text="Contabilidad simplificada para pymes e independientes en Chile, con el respaldo profesional de FyR Consultores y Auditores." speed={14} />
           </p>
         </div>
         <div className="text-sm">

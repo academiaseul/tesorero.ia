@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../cn";
+import { Typewriter } from "./typewriter";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
@@ -14,8 +15,14 @@ export function CardHeader({ title, description, action }: { title: ReactNode; d
   return (
     <div className="flex items-start justify-between gap-4 px-5 pt-5">
       <div>
-        <h2 className="text-base font-semibold text-forest-900">{title}</h2>
-        {description ? <p className="mt-1 text-sm text-ink-muted">{description}</p> : null}
+        <h2 className="text-base font-semibold text-forest-900">
+          {typeof title === "string" ? <Typewriter text={title} speed={30} maxDuration={600} /> : title}
+        </h2>
+        {description ? (
+          <p className="mt-1 text-sm text-ink-muted">
+            {typeof description === "string" ? <Typewriter text={description} delay={300} speed={12} maxDuration={900} /> : description}
+          </p>
+        ) : null}
       </div>
       {action}
     </div>

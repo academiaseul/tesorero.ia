@@ -7,3 +7,4 @@ export { Badge, F29StatusBadge, F29_STATUS, type BadgeTone } from "./components/
 export { Field, Input, Select, Textarea } from "./components/field";
 export { Callout, DemoBanner, EmptyState, PageHeader } from "./components/misc";
 export { PairedBarChart, type BarDatum } from "./components/bar-chart";
+export { Typewriter } from "./components/typewriter";

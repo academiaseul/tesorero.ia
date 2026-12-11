@@ -1,5 +1,5 @@
 import { Info } from "lucide-react";
-import { Callout, Card, F29StatusBadge, clp, date, periodLabel } from "@tesorero/ui";
+import { Callout, Card, F29StatusBadge, Typewriter, clp, date, periodLabel } from "@tesorero/ui";
 import type { F29, Movement } from "@/lib/types";
 
 const PRIMARY = ["538", "537", "089", "062", "151"];
@@ -14,7 +14,7 @@ export function F29View({ f29, movements }: { f29: F29; movements?: Movement[] }
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
         <div>
-          <p className="text-xs uppercase tracking-wide text-ink-subtle">Formulario 29 · {periodLabel(f29.period)}</p>
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-subtle"><Typewriter text={`Formulario 29 · ${periodLabel(f29.period)}`} speed={25} /></p>
           <p className="tabular mt-1 text-3xl font-semibold">{clp(f29.total_to_pay)}</p>
           <p className="text-sm text-ink-muted">Total a pagar estimado</p>
         </div>

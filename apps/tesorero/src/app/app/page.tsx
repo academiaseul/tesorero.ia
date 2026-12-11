@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, FileWarning } from "lucide-react";
 import {
-  Callout, Card, CardHeader, F29StatusBadge, PairedBarChart, Stat, buttonClass, clp, periodLabel, previousPeriod,
+  Callout, Card, CardHeader, Typewriter, F29StatusBadge, PairedBarChart, Stat, buttonClass, clp, periodLabel, previousPeriod,
 } from "@tesorero/ui";
 import { api } from "@/lib/api";
 import { currentPeriod, getMe } from "@/lib/me";
@@ -28,8 +28,10 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
         </Callout>
       ) : null}
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Hola, {firstName}.</h1>
-        <p className="mt-1 text-sm text-ink-muted">Tu contabilidad simplificada · {periodLabel(period)}</p>
+        <h1 className="text-3xl font-semibold tracking-tight"><Typewriter text={`Hola, ${firstName}.`} speed={45} cursor="end" /></h1>
+        <p className="mt-1 font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">
+          <Typewriter text={`Tu contabilidad simplificada · ${periodLabel(period)}`} delay={600} speed={20} />
+        </p>
       </div>
 
       <section aria-label="Indicadores del mes" className="grid gap-4 sm:grid-cols-3">
@@ -52,7 +54,7 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
         <div className="flex flex-col gap-6">
           <section className="rounded-[var(--radius-card)] bg-forest-900 p-5 text-white">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-semibold">Tu cierre mensual</h2>
+              <h2 className="font-semibold"><Typewriter text="Tu cierre mensual" speed={30} /></h2>
               <F29StatusBadge status={f29.status} />
             </div>
             <p className="mt-1 text-xs text-forest-100/70">F29 de {periodLabel(taxPeriod)}</p>
