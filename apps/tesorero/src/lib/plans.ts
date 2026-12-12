@@ -1,5 +1,5 @@
 import type { Dict } from "./i18n";
-import { MAX_ANNUAL_SALES_UF, MIN_CONTRACT_MONTHS } from "./quote";
+import { MAX_ANNUAL_SALES_UF, MIN_CONTRACT_MONTHS, ufc } from "./quote";
 
 /**
  * Esencial = FyR's "Plan Contabilidad Simplificada" (1,50 UF/mes, exento de IVA; see docs/COTIZADOR.md).
@@ -30,7 +30,7 @@ export const PLAN_TEXT: Dict<Record<PlanId, PlanText>> = {
       priceNote: "al mes · exento de IVA",
       terms: [
         "Contabilidad simplificada",
-        `Ventas hasta UF ${MAX_ANNUAL_SALES_UF.toLocaleString("es-CL")} al año`,
+        `Ventas hasta ${ufc(MAX_ANNUAL_SALES_UF * 100, "es")} al año`,
         `Contratación mínima ${MIN_CONTRACT_MONTHS} meses`,
       ],
     },
@@ -62,7 +62,7 @@ export const PLAN_TEXT: Dict<Record<PlanId, PlanText>> = {
       priceNote: "per month · VAT-exempt",
       terms: [
         "Simplified accounting regime",
-        `Sales up to UF ${MAX_ANNUAL_SALES_UF.toLocaleString("en-US")} a year`,
+        `Sales up to ${ufc(MAX_ANNUAL_SALES_UF * 100, "en")} a year`,
         `${MIN_CONTRACT_MONTHS}-month minimum term`,
       ],
     },

@@ -35,6 +35,7 @@ export function RegisterForm({ initialPlan, locale }: { initialPlan: PlanId; loc
               <input type="radio" name="plan" value={p.id} checked={plan === p.id} onChange={() => setPlan(p.id)} className="sr-only" />
               <span className="block font-semibold">{PLAN_TEXT[locale][p.id].name}</span>
               <span className="tabular block text-ink-muted">{uf(p.uf, locale)}{t.perMonth}</span>
+              <span className="mt-0.5 block text-xs text-ink-muted">{PLAN_TEXT[locale][p.id].priceNote}</span>
               {p.id === "esencial" ? <span className="mt-1 block text-xs text-ink-muted">{t.minTerm}</span> : null}
             </label>
           ))}

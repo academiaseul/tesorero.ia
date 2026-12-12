@@ -92,6 +92,7 @@ describe("isEmail / mailtoUrl", () => {
     ["contacto@empresa.cl", true], [" ana.perez+demo@ficticia.demo ", true],
     ["", false], ["sin-arroba.cl", false], ["a@b", false], ["a@b.c", false],
     ["a@b.cl,otro@x.cl", false], ["a@b.cl;otro@x.cl", false], ["a@b.cl?cc=x@y.cl", false], ["a b@c.cl", false],
+    ["a@b.cl#", false], ["a#b@c.cl", false], ["a%2Cb@c.cl", false], ["a%3Fb@c.cl", false], ["a/b@c.cl", false],
   ])("isEmail(%p) = %p", (v, ok) => expect(isEmail(v)).toBe(ok));
 
   it("defaults to FyR and encodes subject and body", () => {

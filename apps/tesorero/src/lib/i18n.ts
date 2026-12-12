@@ -13,6 +13,8 @@ export const DEFAULT_LOCALE: Locale = "es";
 /** Cookie that stores the visitor's choice. `?lang=en` on any URL sets it (see proxy.ts). */
 export const LOCALE_COOKIE = "tz_lang";
 export const LOCALE_PARAM = "lang";
+/** Request header the proxy sets on the Spanish-only portals (/app, /contador, /admin). */
+export const PORTAL_HEADER = "x-tz-portal";
 
 export const HTML_LANG: Record<Locale, string> = { es: "es-CL", en: "en" };
 export const LOCALE_LABEL: Record<Locale, string> = { es: "Español", en: "English" };

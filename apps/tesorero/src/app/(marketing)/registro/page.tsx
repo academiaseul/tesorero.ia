@@ -15,7 +15,7 @@ export default async function Registro({ searchParams }: { searchParams: Promise
   const { plan } = await searchParams;
   const locale = await getLocale();
   const t = MESSAGES[locale];
-  const initial = (PLANS.some((p) => p.id === plan) ? plan : "pyme") as PlanId;
+  const initial = (PLANS.some((p) => p.id === plan) ? plan : "esencial") as PlanId;
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_1.2fr]">
       <aside className="hidden bg-forest-900 p-10 text-white lg:flex lg:flex-col lg:justify-between">

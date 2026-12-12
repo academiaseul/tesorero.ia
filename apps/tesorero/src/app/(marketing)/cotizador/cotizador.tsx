@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, Check, Copy, Lock, Mail, MessageCircle, Minus, Phone, Plus, Printer, Send } from "lucide-react";
 import { cn, isValidRut } from "@tesorero/ui";
 import type { Locale } from "@/lib/i18n";
 import {
   EMPTY_CLIENT, MONTHLY, OTHER, PLAN, QTY_MAX, SERVICE_TEXT, UNIT_TEXT, calculate, canDT, canPrevired, dtSuspended,
-  encodeQuote, quoteMessage, setOtherQty, setWorkers, showQty, toggle, ufc,
+  decodeQuote, encodeQuote, quoteMessage, setOtherQty, setWorkers, showQty, toggle, ufc,
   type ClientData, type OtherId, type Quote, type QuoteLine, type QuoteState, type Unit,
 } from "@/lib/quote";
 import { CONTACT_INBOX, FYR_CONTACT, MAILTO_MAX, isEmail, mailtoUrl, whatsappUrl } from "@/lib/fyr";
@@ -42,12 +43,16 @@ const CLIENT_FIELDS: { key: keyof ClientData; type?: string; autoComplete?: stri
   { key: "ciudad", autoComplete: "address-level2" },
 ];
 
-/** `initial` comes from the page URL (a shared link), already validated by decodeQuote. */
-export function Cotizador({ locale, initial }: { locale: Locale; initial: QuoteState }) {
+/**
+ * The quote starts from the page URL (a shared link, or a history entry restored by Back/Forward),
+ * read through the router so server and client agree; decodeQuote validates it.
+ */
+export function Cotizador({ locale }: { locale: Locale }) {
   const t = MESSAGES[locale];
   const names = SERVICE_TEXT[locale];
   const units = UNIT_TEXT[locale];
-  const [state, setState] = useState<QuoteState>(initial);
+  const params = useSearchParams();
+  const [state, setState] = useState<QuoteState>(() => decodeQuote(params));
   // Only an empty box keeps its own text while typing; anything else shows exactly what is quoted.
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [client, setClient] = useState<ClientData>(EMPTY_CLIENT);
@@ -58,13 +63,19 @@ export function Cotizador({ locale, initial }: { locale: Locale; initial: QuoteS
   const query = encodeQuote(state);
 
   // Keep the address bar equal to the current quote, so the page URL itself is the shareable link.
+  // The quote on screen wins (a link to /cotizador keeps it). Nothing is written while the two
+  // already agree, which is always the case on mount: Next.js patches history in a later effect, and
+  // a native replaceState before that would erase the router's state and break Back.
+  const urlQuery = encodeQuote(decodeQuote(params));
   useEffect(() => {
+    if (urlQuery === query) return;
     const { pathname, hash } = window.location;
     window.history.replaceState(null, "", `${pathname}${query ? `?${query}` : ""}${hash}`);
-  }, [query]);
+  }, [query, urlQuery]);
 
-  // English links carry ?lang=en (the proxy stores it and drops it from the URL); Spanish is the default.
-  const shareParams = [locale === "en" ? "lang=en" : "", query].filter(Boolean).join("&");
+  // Links carry the sender's language (the proxy stores it and drops it from the URL), so the
+  // recipient reads the page in the language the message was written in.
+  const shareParams = [`lang=${locale}`, query].filter(Boolean).join("&");
   const shareUrl = origin ? `${origin}/cotizador${shareParams ? `?${shareParams}` : ""}` : "";
 
   const rutError = rutTouched && client.rut.trim() !== "" && !isValidRut(client.rut);
@@ -103,7 +114,7 @@ export function Cotizador({ locale, initial }: { locale: Locale; initial: QuoteS
 
   return (
     <>
-      <div data-mobile-total className="mx-auto grid max-w-6xl gap-8 px-5 pb-28 pt-10 print:hidden lg:grid-cols-[1fr_380px] lg:pb-20">
+      <div data-mobile-total className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-5 pb-28 pt-10 print:hidden lg:grid-cols-[1fr_380px] lg:pb-20">
         <div className="space-y-6">
           <Group n={1} title={t.groups.plan.title} subtitle={t.groups.plan.subtitle}>
             <ServiceRow
@@ -274,7 +285,7 @@ function Stepper({ id, t, label, value, parsed, disabled, onType, onCommit, onSt
   // At a limit the button stays focusable (aria-disabled) so keyboard focus is never dropped.
   const atMin = parsed <= 1;
   const atMax = parsed >= QTY_MAX;
-  const btn = "grid h-9 w-9 place-items-center text-forest-800 transition hover:bg-forest-50 focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40";
+  const btn = "grid h-9 w-9 place-items-center text-forest-800 transition hover:bg-forest-50 focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:[&>svg]:opacity-40";
   return (
     <div className={cn("inline-flex h-9 items-stretch rounded-lg border border-line", disabled ? "bg-canvas" : "bg-white")}>
       <button type="button" className={cn(btn, "rounded-l-[7px]")} disabled={disabled} aria-disabled={atMin || undefined}
@@ -352,11 +363,11 @@ function Summary({ t, locale, quote, plan, whatsappText, mailHref, names, share 
               {quote.monthly.length > 1 || quote.other.length ? <p className="px-2 text-center text-xs text-white/60">{t.ctaAccountNote}</p> : null}
             </>
           ) : null}
-          {quote.empty ? <p className="text-center text-xs text-white/70">{t.emptyHint}</p> : null}
+          {quote.empty ? <p id="empty-hint" className="text-center text-xs text-white/70">{t.emptyHint}</p> : null}
           {quote.empty ? (
-            <span aria-disabled="true" className={cn("flex h-11 items-center justify-center gap-2 rounded-full border border-white/20 text-sm font-medium", off)}>
+            <a role="link" aria-disabled="true" aria-describedby="empty-hint" className={cn("flex h-11 items-center justify-center gap-2 rounded-full border border-white/20 text-sm font-medium", off)}>
               <MessageCircle className="h-4 w-4" aria-hidden /> {t.whatsapp}
-            </span>
+            </a>
           ) : (
             <a href={whatsappUrl(whatsappText)} target="_blank" rel="noopener noreferrer"
               className="flex h-11 items-center justify-center gap-2 rounded-full border border-white/20 text-sm font-medium transition hover:border-mint-400 hover:text-mint-300">
@@ -369,7 +380,7 @@ function Summary({ t, locale, quote, plan, whatsappText, mailHref, names, share 
               <Phone className="h-3.5 w-3.5" aria-hidden /> {t.call}
             </a>
             {quote.empty ? (
-              <span aria-disabled="true" className={cn(small, off)}><Mail className="h-3.5 w-3.5" aria-hidden /> {t.mail}</span>
+              <a role="link" aria-disabled="true" aria-describedby="empty-hint" className={cn(small, off)}><Mail className="h-3.5 w-3.5" aria-hidden /> {t.mail}</a>
             ) : (
               <a href={mailHref} aria-label={t.mailLabel(CONTACT_INBOX.email)} className={cn(small, "hover:border-white/40 hover:text-white")}>
                 <Mail className="h-3.5 w-3.5" aria-hidden /> {t.mail}
@@ -382,6 +393,11 @@ function Summary({ t, locale, quote, plan, whatsappText, mailHref, names, share 
           </div>
           <p className="pt-1 text-center text-xs text-white/60">
             {t.direct} {FYR_CONTACT.phoneLabel} · {FYR_CONTACT.email}
+          </p>
+          <p className="text-center text-xs text-white/60">
+            <a href={FYR_CONTACT.mapsUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 underline-offset-4 hover:text-white">
+              {FYR_CONTACT.addressShort}
+            </a>
           </p>
         </div>
         {share}
@@ -401,28 +417,38 @@ function ShareBox({ t, disabled, shareUrl, contactMailHref }: {
   const [to, setTo] = useState("");
   const [cc, setCc] = useState(false);
   const [touched, setTouched] = useState(false);
-  const [copy, setCopy] = useState<"" | "ok" | "fail">("");
+  const [submitted, setSubmitted] = useState(false);
+  // Remember which link was copied, so the message disappears when the quote (and its link) changes.
+  const [copied, setCopied] = useState<{ url: string; ok: boolean } | null>(null);
   const valid = isEmail(to);
-  const showError = touched && to.trim() !== "" && !valid;
+  const blank = to.trim() === "";
+  const error = submitted && blank ? s.empty : (touched || submitted) && !blank && !valid ? s.invalid : "";
 
   const send = (e: FormEvent) => {
     e.preventDefault();
-    setTouched(true);
-    if (!valid || disabled) return;
+    setSubmitted(true);
+    if (disabled) return;
+    if (!valid) {
+      document.getElementById("share-to")?.focus();
+      return;
+    }
     window.location.href = contactMailHref(to, cc);
   };
   const copyLink = async () => {
+    setCopied(null); // clear first, so a repeat copy is announced again
+    let ok: boolean;
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setCopy("ok");
+      ok = true;
     } catch {
       // Older browsers or no clipboard permission: copy from the selected read-only field instead.
       const input = document.getElementById("share-link") as HTMLInputElement | null;
       input?.select();
-      setCopy(input && document.execCommand("copy") ? "ok" : "fail");
+      ok = Boolean(input && document.execCommand("copy"));
     }
+    setCopied({ url: shareUrl, ok });
   };
-  const field = "h-10 min-w-0 flex-1 rounded-full border border-white/20 bg-white/[0.06] px-4 text-sm text-white placeholder:text-white/40 focus:border-mint-400 disabled:opacity-40";
+  const field = "h-10 min-w-0 flex-1 rounded-full border bg-white/[0.06] px-4 text-sm text-white placeholder:text-white/60 focus:border-mint-400 disabled:opacity-40";
 
   return (
     <section aria-labelledby="share-title" className="space-y-4 border-t border-white/10 px-5 py-5">
@@ -432,18 +458,18 @@ function ShareBox({ t, disabled, shareUrl, contactMailHref }: {
         <label htmlFor="share-to" className="block text-sm font-medium">{s.toLabel}</label>
         <div className="flex gap-2">
           <input
-            id="share-to" type="email" inputMode="email" autoComplete="email" maxLength={254} placeholder={s.toPlaceholder}
+            id="share-to" type="email" inputMode="email" autoComplete="off" maxLength={254} placeholder={s.toPlaceholder}
             value={to} disabled={disabled}
-            onChange={(e) => { setTo(e.target.value); setTouched(false); }} onBlur={() => setTouched(true)}
-            aria-invalid={showError || undefined} aria-describedby={showError ? "share-to-error share-note" : "share-note"}
-            className={cn(field, showError && "border-danger-100")}
+            onChange={(e) => { setTo(e.target.value); setTouched(false); setSubmitted(false); }} onBlur={() => setTouched(true)}
+            aria-invalid={error ? true : undefined} aria-describedby={error ? "share-to-error share-note" : "share-note"}
+            className={cn(field, error ? "border-danger-100" : "border-white/40")}
           />
-          <button type="submit" disabled={disabled} aria-label={s.sendLabel}
+          <button type="submit" disabled={disabled} aria-describedby="share-note"
             className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-medium text-forest-950 transition hover:bg-mint-300 disabled:pointer-events-none disabled:opacity-40">
             <Send className="h-3.5 w-3.5" aria-hidden /> {s.send}
           </button>
         </div>
-        {showError ? <p id="share-to-error" className="text-xs text-danger-100">{s.invalid}</p> : null}
+        {error ? <p id="share-to-error" role="alert" className="text-xs text-danger-100">{error}</p> : null}
         <label className="flex items-center gap-2 text-xs text-white/80">
           <input type="checkbox" checked={cc} disabled={disabled} onChange={(e) => setCc(e.target.checked)} className="h-4 w-4 accent-mint-500" />
           {s.ccInbox(CONTACT_INBOX.name, CONTACT_INBOX.email)}
@@ -455,13 +481,13 @@ function ShareBox({ t, disabled, shareUrl, contactMailHref }: {
         <label htmlFor="share-link" className="block text-sm font-medium">{s.linkLabel}</label>
         <div className="flex gap-2">
           <input id="share-link" readOnly value={shareUrl} disabled={disabled} onFocus={(e) => e.currentTarget.select()}
-            aria-describedby="share-link-note" className={cn(field, "font-mono text-xs")} />
-          <button type="button" onClick={copyLink} disabled={disabled || !shareUrl} aria-label={s.copyLabel}
+            aria-describedby="share-link-note" className={cn(field, "border-white/40 font-mono text-xs")} />
+          <button type="button" onClick={copyLink} disabled={disabled || !shareUrl} aria-describedby="share-link-note"
             className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-white/20 px-4 text-sm transition hover:border-white/50 disabled:pointer-events-none disabled:opacity-40">
             <Copy className="h-3.5 w-3.5" aria-hidden /> {s.copy}
           </button>
         </div>
-        <p role="status" className="min-h-4 text-xs text-mint-300">{copy === "ok" ? s.copied : copy === "fail" ? s.copyFailed : ""}</p>
+        <p role="status" className="min-h-4 text-xs text-mint-300">{copied && copied.url === shareUrl ? (copied.ok ? s.copied : s.copyFailed) : ""}</p>
         <p id="share-link-note" className="text-xs text-white/60">{s.linkNote}</p>
       </div>
     </section>
@@ -510,11 +536,11 @@ function MobileTotal({ t, locale, quote }: { t: CotizadorMessages; locale: Local
           <p className="text-sm text-white/80">{t.empty}</p>
         ) : (
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">{monthly ? t.mobileMonthly : t.mobileOther}</p>
+            <p className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">{monthly ? t.mobileMonthly : t.mobileOther}</p>
             <p className="tabular text-lg font-semibold text-mint-400">
               {ufc(monthly ? quote.totalMonthly : quote.totalOther, locale)}
               {monthly && quote.other.length
-                ? <span className="ml-2 text-xs font-normal text-white/70">+ {ufc(quote.totalOther, locale)} {t.mobileOthers}</span> : null}
+                ? <span className="block text-xs font-normal text-white/70">+ {ufc(quote.totalOther, locale)} {t.mobileOthers}</span> : null}
             </p>
           </div>
         )}
@@ -573,6 +599,7 @@ function PrintQuote({ t, locale, quote, plan, client, today, names, shareUrl }: 
         {t.printFooter}{quote.minContract ? t.printMin : ""}{quote.other.length ? t.printOnce : ""}
       </p>
       <p className="mt-4 text-xs">{t.printContact} {FYR_CONTACT.phoneLabel} · {FYR_CONTACT.email} · {FYR_CONTACT.webLabel}</p>
+      <p className="mt-1 text-xs">{FYR_CONTACT.address}</p>
       {shareUrl && !quote.empty ? <p className="mt-1 break-all text-xs">{t.printLink} {shareUrl}</p> : null}
     </div>
   );

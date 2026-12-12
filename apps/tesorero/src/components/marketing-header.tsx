@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { MapPin } from "lucide-react";
 import { Logo, LogoMark, buttonClass } from "@tesorero/ui";
+import { CoBrand } from "@/components/co-brand";
 import { LangSwitch } from "@/components/lang-switch";
-import { CONTACT_INBOX } from "@/lib/fyr";
+import { CONTACT_INBOX, FYR_CONTACT } from "@/lib/fyr";
 import type { Dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 
@@ -11,18 +13,20 @@ const T = {
     security: "Seguridad", plans: "Planes", quote: "Cotizar", login: "Ingresar", start: "Comenzar",
     blurb: "Contabilidad simplificada para pymes e independientes en Chile, con el respaldo profesional de FyR Consultores y Auditores.",
     product: "Producto", quoteFull: "Cotizador FyR", signup: "Crear cuenta", contact: "Contacto",
+    office: "Oficina FyR", officeLabel: "Ver la oficina de FyR en Google Maps (se abre en otra pestaña)",
     trust: "Confianza",
     trustItems: ["Nada se declara sin tu contador", "Datos aislados por empresa", "Privacidad desde el diseño; adecuación a la Ley 21.719 en curso"],
-    bottom: "Prototipo con datos ficticios · © 2026 Tesorero.ai",
+    bottom: "Prototipo con datos de empresas ficticios · precio del plan Esencial y contacto de FyR reales · © 2026 Tesorero.ai",
   },
   en: {
     home: "Tesorero.ai, home", nav: "Main",
     security: "Security", plans: "Plans", quote: "Get a quote", login: "Log in", start: "Get started",
     blurb: "Simplified accounting for small businesses and freelancers in Chile, backed by the professional team at FyR Consultores y Auditores.",
     product: "Product", quoteFull: "FyR quote builder", signup: "Create account", contact: "Contact",
+    office: "FyR office", officeLabel: "See FyR's office on Google Maps (opens in a new tab)",
     trust: "Trust",
     trustItems: ["Nothing is filed without your accountant", "Each company's data kept separate", "Privacy by design; Ley 21.719 (Chile's data protection law) compliance in progress"],
-    bottom: "Prototype with fictitious data · © 2026 Tesorero.ai",
+    bottom: "Prototype with fictitious company data · the Essential plan price and FyR's contact details are real · © 2026 Tesorero.ai",
   },
 } satisfies Dict<unknown>;
 
@@ -58,8 +62,18 @@ export async function MarketingFooter({ className = "" }: { className?: string }
     <footer className={`bg-forest-950 text-forest-100 ${className}`}>
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:grid-cols-[1.5fr_1fr_1fr]">
         <div>
-          <Logo inverted />
+          <CoBrand inverted />
           <p className="mt-4 max-w-sm text-sm text-forest-100/80">{t.blurb}</p>
+          <p className="mt-3 flex max-w-sm items-start gap-2 text-sm text-forest-100/80">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-mint-400" aria-hidden />
+            <span>
+              {t.office}:{" "}
+              <a href={FYR_CONTACT.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t.officeLabel}: ${FYR_CONTACT.address}`}
+                className="text-white underline decoration-white/30 underline-offset-4 hover:text-mint-300">
+                {FYR_CONTACT.address}
+              </a>
+            </span>
+          </p>
           {/* Shown once the site has its own inbox (NEXT_PUBLIC_CONTACT_EMAIL, e.g. info@tesorero.ai). */}
           {CONTACT_INBOX.own ? (
             <p className="mt-3 text-sm text-forest-100/80">

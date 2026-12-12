@@ -208,12 +208,16 @@ describe("quoteMessage", () => {
     const msg = quoteMessage(initialQuote(), { ...EMPTY_CLIENT, razon: "*Mega* _Demo_ SpA" }, "11-12-2026");
     expect(msg).toContain("• Razón social: Mega Demo SpA");
   });
-  it("compact variant keeps totals and points to the PDF", () => {
+  it("compact variant keeps totals and points to the link, or asks to attach the PDF", () => {
     const s = toggle(initialQuote(), "f22", true);
     const msg = quoteMessage(s, EMPTY_CLIENT, "11-12-2026", { markdown: false, compact: true });
     expect(msg).not.toContain("Servicios cotizados");
     expect(msg).toContain("Total mensual: 1,50 UF / mes");
-    expect(msg).toContain("PDF adjunto");
+    expect(msg).toContain("Adjunta el PDF");
+    expect(msg).not.toContain("PDF adjunto");
+    const linked = quoteMessage(s, EMPTY_CLIENT, "11-12-2026", { markdown: false, compact: true, link: "https://x.test/cotizador?f22=1" });
+    expect(linked).toContain("enlace de abajo");
+    expect(linked).not.toContain("Adjunta el PDF");
   });
   it("uses a generic title and no minimum term when the plan is not quoted", () => {
     const s = toggle(initialQuote(), "plan", false);

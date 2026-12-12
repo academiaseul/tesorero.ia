@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { landKind } from "./dot-globe-land";
 
 /**
- * Decorative dotted globe in the same mint/white speck language as the hero's ParticleField.
- * Santiago, Chile glows and pulses; arcs travel from it out to the world ("Hecho en Chile,
+ * Decorative dotted globe in the same mint/white speck language as the hero's ParticleField:
+ * continents in mint specks over a faint ocean, Chile highlighted. Santiago glows and pulses; arcs travel from it out to the world ("Hecho en Chile,
  * pensado para el mundo"). Interactive: it leans toward the pointer, can be dragged to spin
  * (with inertia), and specks near the cursor scatter and spring back.
- * Pure canvas, no dependencies, no map data. Respects prefers-reduced-motion (one still
+ * Pure canvas, no dependencies; coarse hand-simplified outlines (dot-globe-land.ts). Respects prefers-reduced-motion (one still
  * frame, no interaction) and pauses offscreen. Decorative only: aria-hidden.
  */
 
@@ -25,7 +26,10 @@ const DESTINATIONS = [
   { lat: 37.77, lon: -122.42 },
 ];
 
-type Dot = { cl: number; sl: number; co: number; so: number; size: number; alpha: number; tw: number; hue: 0 | 1 | 2; dx: number; dy: number; vx: number; vy: number };
+type Dot = {
+  cl: number; sl: number; co: number; so: number; size: number; alpha: number; tw: number; hue: 0 | 1 | 2;
+  kind: 0 | 1 | 2; dx: number; dy: number; vx: number; vy: number;
+};
 type V3 = [number, number, number];
 
 const COLORS = ["88,228,170", "166,242,210", "255,255,255"]; // mint, pale mint, white
@@ -65,23 +69,24 @@ export function DotGlobe({ className, label = "SANTIAGO · CHILE" }: { className
     const home = unit(HOME.lat, HOME.lon);
     const arcs = DESTINATIONS.map((d) => ({ path: arcPath(home, unit(d.lat, d.lon)), end: unit(d.lat, d.lon) }));
 
+    // Evenly spread specks (Fibonacci sphere, ~2° apart), classified once as ocean, land or Chile.
     function build() {
-      const R = Math.min(w, h) * 0.4;
-      // Roughly one speck every ~9 px across the visible face.
-      const n = Math.round(Math.max(900, Math.min(4200, (R * R * 4) / 81)));
+      const n = 10000;
       const golden = Math.PI * (3 - Math.sqrt(5));
       dots = Array.from({ length: n }, (_, i) => {
         const y = 1 - (2 * (i + 0.5)) / n;
         const lat = Math.asin(y);
-        const lon = i * golden;
+        const lon = (i * golden) % (Math.PI * 2);
+        const lonDeg = lon / DEG > 180 ? lon / DEG - 360 : lon / DEG;
         const r = Math.random();
+        const kind = landKind(lonDeg, lat / DEG);
         return {
           cl: Math.cos(lat), sl: Math.sin(lat), co: Math.cos(lon), so: Math.sin(lon),
-          size: Math.random() < 0.9 ? 0.9 + Math.random() * 0.8 : 1.8 + Math.random() * 0.9,
-          alpha: 0.45 + Math.random() * 0.55,
+          size: kind === 2 ? 1.7 : kind === 1 ? (Math.random() < 0.88 ? 1.1 + Math.random() * 0.6 : 1.9 + Math.random() * 0.6) : 0.9,
+          alpha: 0.5 + Math.random() * 0.5,
           tw: Math.random() * Math.PI * 2,
-          hue: r < 0.7 ? 0 : r < 0.9 ? 1 : 2,
-          dx: 0, dy: 0, vx: 0, vy: 0,
+          hue: r < 0.72 ? 0 : r < 0.92 ? 1 : 2,
+          kind, dx: 0, dy: 0, vx: 0, vy: 0,
         };
       });
     }
@@ -93,7 +98,6 @@ export function DotGlobe({ className, label = "SANTIAGO · CHILE" }: { className
       canvas!.width = Math.round(w * dpr);
       canvas!.height = Math.round(h * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      build();
     }
 
     // Spin so Santiago faces the viewer (longitude + spin = 90°), tilted to show the south.
@@ -146,8 +150,8 @@ export function DotGlobe({ className, label = "SANTIAGO · CHILE" }: { className
       const RR = Math.max(60, R * 0.28), RR2 = RR * RR;
       for (const d of dots) {
         // Rotated longitude via angle addition (cheap: no trig per speck).
-        const cosL = d.co * Math.cos(spin) - d.so * Math.sin(spin);
-        const sinL = d.so * Math.cos(spin) + d.co * Math.sin(spin);
+        const cosL = d.co * cs - d.so * ss;
+        const sinL = d.so * cs + d.co * ss;
         const x = d.cl * cosL, z0 = d.cl * sinL;
         const y = d.sl * ct - z0 * st;
         const z = d.sl * st + z0 * ct;
@@ -168,13 +172,25 @@ export function DotGlobe({ className, label = "SANTIAGO · CHILE" }: { className
         d.dx += d.vx;
         d.dy += d.vy;
 
+        // Ocean: a faint grid that only shows the sphere's front. Land: bright in front, a glassy
+        // echo behind. Chile: always the brightest.
+        if (d.kind === 0 && z <= 0) continue;
         const tw = reduce ? 1 : 0.6 + 0.4 * Math.sin(time * 1.4 + d.tw);
-        // Front specks bright, back specks a faint glassy echo.
-        const depth = z > 0 ? 0.35 + 0.65 * z : 0.09 * (1 + z);
-        const boost = Math.min(0.5, (Math.abs(d.dx) + Math.abs(d.dy)) / 50);
-        const a = Math.min(1, d.alpha * tw * depth * (d.hue === 2 ? 0.75 : 1) + (z > 0 ? boost : 0));
+        const boost = z > 0 ? Math.min(0.5, (Math.abs(d.dx) + Math.abs(d.dy)) / 50) : 0;
+        let a: number, color: string;
+        if (d.kind === 0) {
+          a = 0.05 + 0.13 * z + boost;
+          color = COLORS[1];
+        } else if (d.kind === 2) {
+          a = z > 0 ? 0.75 + 0.25 * tw : 0.08 * (1 + z);
+          color = "214,255,236";
+        } else {
+          const depth = z > 0 ? 0.3 + 0.7 * z : 0.07 * (1 + z);
+          a = d.alpha * tw * depth * (d.hue === 2 ? 0.8 : 1) + boost;
+          color = COLORS[d.hue];
+        }
         if (a < 0.02) continue;
-        ctx!.fillStyle = `rgba(${COLORS[d.hue]},${a.toFixed(3)})`;
+        ctx!.fillStyle = `rgba(${color},${Math.min(1, a).toFixed(3)})`;
         const s = z > 0 ? d.size : d.size * 0.8;
         ctx!.fillRect(bx + d.dx, by + d.dy, s, s);
       }
@@ -189,7 +205,7 @@ export function DotGlobe({ className, label = "SANTIAGO · CHILE" }: { className
         ctx!.lineWidth = 1.2;
         for (let k = tailIdx; k < headIdx; k++) {
           const a0 = pts[k], a1 = pts[k + 1];
-          if (a0.z < -0.02 || a1.z < -0.02) continue;
+          if (a0.z < 0.05 || a1.z < 0.05) continue;
           const along = (k - tailIdx) / Math.max(1, headIdx - tailIdx);
           const fade = reduce ? 0.35 : along * (p > 1 ? Math.max(0, 1 - (p - 1) * 2.2) : 1);
           ctx!.strokeStyle = `rgba(88,228,170,${(0.75 * fade * Math.min(1, 0.4 + a0.z)).toFixed(3)})`;
@@ -253,6 +269,7 @@ export function DotGlobe({ className, label = "SANTIAGO · CHILE" }: { className
       raf = requestAnimationFrame(loop);
     }
 
+    build();
     resize();
     if (reduce) frame(0);
     else raf = requestAnimationFrame(loop);

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { LOCALE_COOKIE, LOCALE_PARAM, isLocale } from "@/lib/i18n";
+import { LOCALE_COOKIE, LOCALE_PARAM, PORTAL_HEADER, isLocale } from "@/lib/i18n";
 
 const PORTALS = ["/app", "/contador", "/admin"];
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -26,7 +26,11 @@ export function proxy(req: NextRequest) {
     url.search = "";
     return NextResponse.redirect(url);
   }
-  return NextResponse.next();
+  // Portals are Spanish-only for now: tell getLocale(), so <html lang>, metadata and the skip link match.
+  const headers = new Headers(req.headers);
+  if (isPortal) headers.set(PORTAL_HEADER, "1");
+  else headers.delete(PORTAL_HEADER);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {

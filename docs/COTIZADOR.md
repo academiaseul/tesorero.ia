@@ -25,15 +25,15 @@ The UF used is the one at the billing date; the tool never converts to CLP.
 | bal | Balance anual | 6,00 UF | anual | editable |
 | ctr | Contrato de trabajo | 0,50 UF | por evento | editable |
 | anx | Anexo de contrato | 0,50 UF | por evento | editable |
-| fin | Finiquito | 2 UF | por evento | editable |
-| ini | Inicio de actividades | 2 UF | por evento | editable |
-| ver | Verificación de actividad | 2 UF | por evento | editable |
-| dom | Cambio de domicilio tributario | 2 UF | por evento | editable |
-| giro | Modificación o ampliación de giro | 2 UF | por evento | editable |
+| fin | Finiquito | 2,00 UF | por evento | editable |
+| ini | Inicio de actividades | 2,00 UF | por evento | editable |
+| ver | Verificación de actividad | 2,00 UF | por evento | editable |
+| dom | Cambio de domicilio tributario | 2,00 UF | por evento | editable |
+| giro | Modificación o ampliación de giro | 2,00 UF | por evento | editable |
 
 ## Rules
 
-1. Default selection: only the Plan. Workers = 1, every quantity = 1.
+1. Default selection: only the Plan. Workers = 1, every quantity = 1 (unless the page is opened from a share link).
 2. Quantities are integers clamped to **1…9999** (empty, non-numeric or < 1 becomes 1).
 3. **Previred** can only be selected, and only counts, when **Remuneraciones** is selected.
 4. **Registro electrónico laboral (DT)** can only be selected, and only counts, when Remuneraciones is selected
@@ -44,7 +44,7 @@ The UF used is the one at the billing date; the tool never converts to CLP.
 7. Two separate totals: **Total mensual** (plan + monthly services) and **Total otros servicios** (annual/per-event,
    charged once when each service is delivered — never part of the monthly fee).
 8. "Contratación mínima: 6 meses" applies when the Plan is in the quote.
-9. Plan requirements: contabilidad simplificada · venta anual hasta UF 1.300 · contratación mínima 6 meses.
+9. Plan requirements: contabilidad simplificada · venta anual hasta 1.300,00 UF · contratación mínima 6 meses.
 
 ## Example (from FyR's own screenshot)
 
@@ -55,11 +55,29 @@ Plan + Remuneraciones × 12 + Previred × 12 + DT × 12 = 1,50 + 4,80 + 3,60 + 1
 
 Client fields (RUT, razón social, contacto…) are optional, stay in the browser, and are only used to build the
 PDF, WhatsApp or e-mail message that the user sends themselves. Nothing is sent to the Tesorero.ai API.
+The share link carries services and quantities only; the e-mail body does include the client fields the user typed.
 
 Unlike the rest of the prototype, this page shows **real** FyR prices and **real** FyR contact channels (phone,
 WhatsApp, e-mail), so it does not use the generic "Datos ficticios" banner. Its banner says the prices and
 channels are FyR's and that typed data only reaches FyR if the user sends it. Typed values are stripped of
-WhatsApp formatting characters; long e-mails fall back to a compact body that points to the PDF.
+WhatsApp formatting characters; long e-mails fall back to a compact body that points to the share link
+(or, if there is none, asks the sender to attach the PDF: a mailto: link cannot attach files).
+
+## Share link
+
+The address bar always holds the current quote, so the page URL is the shareable link, e.g.
+`/cotizador?lang=es&rem=12&prev=1&dt=1&fin=3`.
+
+- Parameters: `plan=0` (plan not quoted), `rem` (workers), `prev`, `dt`, and one key per other service with its
+  quantity (`f22`, `bal`, `ctr`, `anx`, `fin`, `ini`, `ver`, `dom`, `giro`). `decodeQuote` clamps quantities to
+  1–9999 and re-applies every rule (Previred and DT need Remuneraciones; DT needs 5 workers), so a hand-edited
+  link can never produce an impossible quote. Unknown parameters are ignored.
+- `lang` is the sender's language: the proxy stores it in the `tz_lang` cookie and drops it from the URL.
+- The component reads the quote from the URL on first render (also after Back/Forward) and then rewrites the URL
+  with `history.replaceState` whenever the quote changes. It never writes on mount, before Next.js has patched
+  history; doing so would erase the router's state and break Back.
+- **Enviar por correo** opens the visitor's own mail app (mailto:) with the quote, the client fields and the link,
+  addressed to any recipient they type; Tesorero.ai sends and stores nothing.
 
 ## Contact inbox
 

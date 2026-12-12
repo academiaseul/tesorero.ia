@@ -4,6 +4,8 @@ import {
   BadgeCheck, Bot, Database, Eye, FileCheck2, KeyRound, Lock, ScrollText, ShieldCheck, Sparkles, UsersRound,
 } from "lucide-react";
 import { DemoBanner, Typewriter, buttonClass, clp } from "@tesorero/ui";
+import { CoBrand } from "@/components/co-brand";
+import { DotGlobe } from "@/components/dot-globe";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing-header";
 import { MagneticPill } from "@/components/magnetic-pill";
 import { ParticleField } from "@/components/particle-field";
@@ -59,12 +61,14 @@ export default async function Landing() {
           <ParticleField className="absolute inset-0 -z-10 h-full w-full" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_70%,rgba(5,11,9,0.7)_0%,rgba(5,11,9,0.2)_40%,transparent_65%)]" />
           <div className="mx-auto w-full max-w-6xl px-5 pb-20 pt-32">
-            <a href="#seguridad"
-              className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] py-1.5 pl-1.5 pr-4 text-sm text-white/80 backdrop-blur transition hover:border-mint-400/50 hover:text-white">
-              <span className="rounded-full bg-mint-500 px-2 py-0.5 text-xs font-semibold text-forest-950">FyR</span>
-              {t.heroBadge}
-              <ShieldCheck className="h-4 w-4 text-mint-400" aria-hidden />
-            </a>
+            <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <CoBrand inverted />
+              <a href="#seguridad"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-sm text-white/80 backdrop-blur transition hover:border-mint-400/50 hover:text-white">
+                {t.heroBadge}
+                <ShieldCheck className="h-4 w-4 text-mint-400" aria-hidden />
+              </a>
+            </div>
             <p className={`font-mono text-xs uppercase tracking-[0.24em] text-mint-400/90`}>
               <Typewriter text={t.heroEyebrow} speed={45} cursor="end" cursorClassName="bg-mint-400" />
             </p>
@@ -164,22 +168,33 @@ export default async function Landing() {
           </div>
         </section>
 
-        {/* Vision */}
-        <section className="bg-forest-900 text-white">
-          <div className="mx-auto max-w-6xl px-5 py-20">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-500"><Typewriter text={t.vision.eyebrow} /></p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{t.vision.title[0]}<br />{t.vision.title[1]}</h2>
-            <p className="mt-4 max-w-2xl text-forest-100/90">
-              {t.vision.lead}
-            </p>
-            <dl className="mt-10 grid gap-6 border-t border-white/10 pt-8 sm:grid-cols-3">
-              {t.vision.items.map((label, i) => (
-                <div key={label}>
-                  <dt className="tabular text-2xl font-semibold text-mint-500">{String(i + 1).padStart(2, "0")}</dt>
-                  <dd className="mt-1 text-sm">{label}</dd>
-                </div>
-              ))}
-            </dl>
+        {/* Vision: made in Chile, designed for the world (interactive dotted globe from Santiago) */}
+        <section aria-labelledby="vision-title" className="relative isolate overflow-hidden border-t border-white/10 bg-[#050b09] text-white">
+          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_74%_50%,rgba(88,228,170,0.11)_0%,rgba(5,11,9,0)_55%)]" />
+          <div className="mx-auto grid max-w-6xl items-center gap-6 px-5 py-20 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:py-24">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.24em] text-mint-400/90">
+                <Typewriter text={t.vision.eyebrow} cursor="end" cursorClassName="bg-mint-400" />
+              </p>
+              <h2 id="vision-title" className={`${serif.className} mt-5 text-5xl leading-[1.02] tracking-[-0.01em] sm:text-6xl lg:text-7xl`}>
+                {t.vision.title[0]}<br /><span className="text-mint-400">{t.vision.title[1]}</span>
+              </h2>
+              <p className="mt-6 max-w-md text-white/70 sm:text-lg">{t.vision.lead}</p>
+              <ol className="mt-10 max-w-md divide-y divide-white/10 border-y border-white/10">
+                {t.vision.items.map((label, i) => (
+                  <li key={label} className="flex items-baseline gap-5 py-4">
+                    <span className="tabular font-mono text-xs tracking-[0.2em] text-mint-400">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="text-base font-medium sm:text-lg">{label}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="relative mx-auto aspect-square w-full max-w-[560px]">
+              <DotGlobe className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing" />
+              <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-1 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-white/40">
+                {t.vision.dragHint}
+              </p>
+            </div>
           </div>
         </section>
 

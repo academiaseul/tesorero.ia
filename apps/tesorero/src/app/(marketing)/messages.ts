@@ -20,7 +20,7 @@ type LandingMessages = {
   steps: Record<"sync" | "ai" | "review", Item>;
   security: { title: string; lead: string };
   securityItems: Record<"isolation" | "credentials" | "readOnly" | "audit" | "control" | "privacy", SecurityItem>;
-  vision: { eyebrow: string; title: readonly [string, string]; lead: string; items: readonly [string, string, string] };
+  vision: { eyebrow: string; title: readonly [string, string]; lead: string; items: readonly [string, string, string]; dragHint: string };
   cta: { title: string; lead: (price: string) => string; quote: string; plans: string };
   preview: {
     month: string;
@@ -37,7 +37,7 @@ export const MESSAGES = {
   es: {
     metaTitle: "Tesorero.ai · Contabilidad simplificada",
     metaDescription: "Gestiona tus ingresos, gastos e impuestos en un solo lugar, con inteligencia artificial y el respaldo de contadores expertos.",
-    heroBadge: "Powered by FyR · Seguridad y privacidad para tu empresa",
+    heroBadge: "Seguridad y privacidad para tu empresa",
     heroEyebrow: "Contabilidad simplificada · Chile",
     heroTitle: ["Dedícate a crecer.", "Nosotros a tus números."],
     heroLead: "Ingresos, gastos e impuestos en un solo lugar, con inteligencia artificial y la firma de contadores expertos de FyR.",
@@ -69,7 +69,7 @@ export const MESSAGES = {
         text: `Sincronizamos tus facturas y boletas (desde el plan ${PLAN_TEXT.es.pyme.name}), y subes lo que falte desde el celular.`,
       },
       ai: { title: "La IA ordena y prepara", text: "Clasificamos tus movimientos y armamos el borrador de tus impuestos del mes." },
-      review: { title: "Tu contador revisa y aprueba", text: "Un profesional de FyR valida cada cifra antes de que declares. Siempre." },
+      review: { title: "Tu contador revisa y aprueba", text: "Un profesional de FyR valida cada cifra y presenta tu F29 en el SII con tu autorización, fuera de Tesorero.ai. Siempre." },
     },
     security: {
       title: "Seguridad y privacidad para tu empresa.",
@@ -107,6 +107,7 @@ export const MESSAGES = {
       title: ["Hecho en Chile.", "Pensado para el mundo."],
       lead: "Transformar la contabilidad y la gestión financiera combinando excelencia profesional, inteligencia artificial y tecnología de clase mundial.",
       items: ["Excelencia profesional", "Tecnología nativa en IA", "Escalabilidad global"],
+      dragHint: "Arrastra para girar · Santiago al mundo",
     },
     cta: {
       title: "Ordena tu contabilidad este mes.",
@@ -128,7 +129,7 @@ export const MESSAGES = {
   en: {
     metaTitle: "Tesorero.ai · Simplified accounting",
     metaDescription: "Manage your income, expenses and taxes in one place, with artificial intelligence and the backing of expert accountants.",
-    heroBadge: "Powered by FyR · Security and privacy for your business",
+    heroBadge: "Security and privacy for your business",
     heroEyebrow: "Simplified accounting · Chile",
     heroTitle: ["You focus on growing.", "We take care of your numbers."],
     heroLead: "Income, expenses and taxes in one place, with artificial intelligence and the sign-off of FyR's expert accountants.",
@@ -159,7 +160,7 @@ export const MESSAGES = {
         text: `We sync your invoices and receipts (on the ${PLAN_TEXT.en.pyme.name} plan and above), and you upload anything missing from your phone.`,
       },
       ai: { title: "AI sorts and prepares", text: "We classify your transactions and put together a draft of your taxes for the month." },
-      review: { title: "Your accountant reviews and approves", text: "A FyR professional checks every figure before you file. Always." },
+      review: { title: "Your accountant reviews and approves", text: "A FyR professional checks every figure and files your F29 with the SII on your behalf, outside Tesorero.ai. Always." },
     },
     security: {
       title: "Security and privacy for your business.",
@@ -196,6 +197,7 @@ export const MESSAGES = {
       title: ["Made in Chile.", "Designed for the world."],
       lead: "To transform accounting and financial management by combining professional excellence, artificial intelligence and world-class technology.",
       items: ["Professional excellence", "AI-native technology", "Global scalability"],
+      dragHint: "Drag to spin · From Santiago to the world",
     },
     cta: {
       title: "Get your accounting in order this month.",

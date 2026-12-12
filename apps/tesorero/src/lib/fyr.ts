@@ -13,17 +13,26 @@ export const FYR_CONTACT = {
   email: "info@figueroayriquelme.cl",
   web: "https://figueroayriquelme.cl",
   webLabel: "figueroayriquelme.cl",
+  address: "Núcleo Los Trapenses, Camino Los Trapenses 2140, Oficina 301-13, Lo Barnechea, Santiago, Chile",
+  addressShort: "Camino Los Trapenses 2140, Of. 301-13, Lo Barnechea, Santiago",
+  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Camino Los Trapenses 2140, Oficina 301-13, Lo Barnechea, Santiago, Chile")}`,
 } as const;
 
 export const whatsappUrl = (text: string) => `https://wa.me/${FYR_CONTACT.whatsapp}?text=${encodeURIComponent(text)}`;
 
-/** Plain address check for a typed recipient: one address, nothing that could add recipients or mailto fields. */
-export const isEmail = (v: string) => /^[^\s@,;?&<>"']+@[^\s@,;?&<>"']+\.[^\s@,;?&<>"']{2,}$/.test(v.trim());
+/**
+ * Plain address check for a typed recipient: one address, nothing that could add recipients,
+ * mailto fields or a URL fragment (`#`), and no percent-escapes.
+ */
+export const isEmail = (v: string) => /^[^\s@,;?&<>"'#%/]+@[^\s@,;?&<>"'#%/]+\.[^\s@,;?&<>"'#%/]{2,}$/.test(v.trim());
 
-/** mailto link; defaults to FyR. `to`/`cc` must already pass isEmail (they are not encoded). */
+/** Encode an address for a mailto: URL, keeping the @ readable. */
+const encAddr = (a: string) => encodeURIComponent(a.trim()).replace(/%40/g, "@");
+
+/** mailto link; defaults to FyR. Addresses should pass isEmail; they are encoded as well. */
 export function mailtoUrl(subject: string, body: string, opts: { to?: string; cc?: string } = {}): string {
-  const to = (opts.to ?? FYR_CONTACT.email).trim();
-  const cc = opts.cc ? `&cc=${opts.cc.trim()}` : "";
+  const to = encAddr(opts.to ?? FYR_CONTACT.email);
+  const cc = opts.cc ? `&cc=${encAddr(opts.cc)}` : "";
   return `mailto:${to}?subject=${encodeURIComponent(subject)}${cc}&body=${encodeURIComponent(body)}`;
 }
 

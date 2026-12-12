@@ -4,7 +4,7 @@ import { Typewriter } from "@tesorero/ui";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing-header";
 import { FyrServices } from "@/components/fyr-services";
 import { getLocale } from "@/lib/locale";
-import { PLAN, PLAN_INCLUDES, PLAN_REQUIREMENTS, decodeQuote, ufc } from "@/lib/quote";
+import { PLAN, PLAN_INCLUDES, PLAN_REQUIREMENTS, ufc } from "@/lib/quote";
 import { Cotizador } from "./cotizador";
 import { MESSAGES } from "./messages";
 
@@ -13,12 +13,10 @@ export async function generateMetadata() {
   return { title: t.metaTitle, description: t.metaDescription };
 }
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-
-export default async function CotizadorPage({ searchParams }: Props) {
+export default async function CotizadorPage() {
   const locale = await getLocale();
-  // A shared link (e.g. /cotizador?rem=12&prev=1&dt=1) opens with that quote already filled in.
-  const initial = decodeQuote(await searchParams);
+  // A shared link (e.g. /cotizador?rem=12&prev=1&dt=1) opens with that quote already filled in:
+  // the client component reads it from the URL.
   const t = MESSAGES[locale];
   return (
     <>
@@ -73,7 +71,7 @@ export default async function CotizadorPage({ searchParams }: Props) {
           </div>
         </section>
 
-        <Cotizador locale={locale} initial={initial} />
+        <Cotizador locale={locale} />
 
         <div className="print:hidden"><FyrServices /></div>
       </main>

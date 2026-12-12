@@ -241,12 +241,12 @@ export const PLAN_INCLUDES: Dict<readonly string[]> = {
 export const PLAN_REQUIREMENTS: Dict<readonly { label: string; hint: string }[]> = {
   es: [
     { label: "Contabilidad simplificada", hint: "Régimen para negocios pequeños que no llevan contabilidad completa. Si no sabes cuál tienes, FyR lo revisa contigo." },
-    { label: `Venta anual hasta UF ${MAX_ANNUAL_SALES_UF.toLocaleString("es-CL")}`, hint: "Suma de tus ventas de los últimos 12 meses, medida en UF." },
+    { label: `Venta anual hasta ${ufc(MAX_ANNUAL_SALES_UF * 100, "es")}`, hint: "Suma de tus ventas de los últimos 12 meses, medida en UF." },
     { label: `Contratación mínima ${MIN_CONTRACT_MONTHS} meses`, hint: "El plan se contrata por al menos seis meses." },
   ],
   en: [
     { label: "Simplified accounting regime", hint: "For small businesses that don't keep full accounting. Not sure which one you have? FyR checks it with you." },
-    { label: `Annual sales up to UF ${MAX_ANNUAL_SALES_UF.toLocaleString("en-US")}`, hint: "Your sales over the last 12 months, measured in UF." },
+    { label: `Annual sales up to ${ufc(MAX_ANNUAL_SALES_UF * 100, "en")}`, hint: "Your sales over the last 12 months, measured in UF." },
     { label: `${MIN_CONTRACT_MONTHS}-month minimum term`, hint: "The plan is contracted for at least six months." },
   ],
 };
@@ -255,7 +255,7 @@ type QuoteText = {
   titlePlan: string; titleGeneric: string; date: string; client: string; workers: string;
   services: string; monthly: string; other: string; none: string; totals: string;
   totalMonthly: string; totalOther: string; perMonth: string; onceNote: string; workersShort: string;
-  ufNote: string; minContract: string; closing: string; closingContact: string; link: string; pdfAttached: string;
+  ufNote: string; minContract: string; closing: string; closingContact: string; link: string; seeLink: string; attachPdf: string;
   fields: Record<keyof ClientData | "location", string>;
 };
 
@@ -272,7 +272,8 @@ export const QUOTE_TEXT: Dict<QuoteText> = {
     closing: "Hola, revisé esta cotización en Tesorero.ai y me interesa contratar o tengo dudas para comenzar. ¿Cuándo podríamos coordinar?",
     closingContact: "Te comparto esta cotización de FyR Consultores y Auditores, preparada en Tesorero.ai.",
     link: "Ver o ajustar esta cotización:",
-    pdfAttached: "El detalle completo va en el PDF adjunto.",
+    seeLink: "El detalle completo está en el enlace de abajo.",
+    attachPdf: "Adjunta el PDF de la cotización para ver el detalle completo.",
     fields: {
       contacto: "Contacto", razon: "Razón social", rut: "RUT", giro: "Giro", celular: "Celular", email: "Email",
       direccion: "Dirección", comuna: "Comuna", ciudad: "Ciudad", location: "Ubicación",
@@ -290,7 +291,8 @@ export const QUOTE_TEXT: Dict<QuoteText> = {
     closing: "Hi, I reviewed this quote on Tesorero.ai and I'd like to sign up or have a few questions first. When could we talk?",
     closingContact: "Here is a quote from FyR Consultores y Auditores, prepared on Tesorero.ai.",
     link: "View or adjust this quote:",
-    pdfAttached: "The full breakdown is in the attached PDF.",
+    seeLink: "See the full breakdown at the link below.",
+    attachPdf: "Please attach the quote PDF for the full breakdown.",
     fields: {
       contacto: "Contact", razon: "Company name", rut: "RUT (tax ID)", giro: "Business activity", celular: "Mobile",
       email: "Email", direccion: "Address", comuna: "Comuna", ciudad: "City", location: "Location",
@@ -368,7 +370,8 @@ export function quoteMessage(
   if (q.other.length) lines.push(`• ${T.totalOther}: ${ufc(q.totalOther, locale)}, ${T.onceNote}`);
   if (q.empty) lines.push(`• ${T.none}`);
   lines.push(`${T.ufNote}${q.minContract ? ` ${T.minContract}` : ""}`);
-  if (opts.compact) lines.push(T.pdfAttached);
+  // A mailto: link cannot attach files: point to the link, or ask the sender to attach the PDF.
+  if (opts.compact) lines.push(opts.link ? T.seeLink : T.attachPdf);
   lines.push("");
   lines.push(opts.to === "contact" ? T.closingContact : T.closing);
   if (opts.link) lines.push(`${T.link} ${opts.link}`);
