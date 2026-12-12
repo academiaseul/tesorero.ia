@@ -4,10 +4,11 @@ All data is fictitious. Start the stack as described in the README, then open ht
 
 ## 1. Public site (45 s)
 1. Landing page: point out the value proposition, "Plan Esencial desde 1,50 UF al mes, exento de IVA", FyR backing and the trust section ("La IA propone, tu contador decide").
-2. **Planes** shows three plans, all with FyR review included. **Cotizar** opens FyR's quote builder: add Remuneraciones × 12 with Previred and DT to get FyR's own example, 11,10 UF / mes, then try the PDF or WhatsApp buttons.
+2. **Planes** shows three plans, all with FyR review included. **Cotizar** opens FyR's quote builder. It starts with **Datos del cliente** in FyR's own order (RUT, razón social, giro, dirección, comuna, ciudad, celular, email, contacto) plus the quote date: the company data FyR uses for the SII. It is optional and never stored. Add Remuneraciones × 12 with Previred and DT to get FyR's own example, 11,10 UF / mes, then try the PDF or WhatsApp buttons.
    Copy the quote link from **Compartir cotización** and open it in another tab: the same quote loads. Type any e-mail in **Enviar por correo** to open your mail app with the quote.
    Switch **ES | EN** in the header (or open any page with `?lang=en`) to show the English version of the public site.
-3. **Comenzar** opens the registration form. It validates the RUT check digit and never asks for SII or bank credentials. Optionally register a fictitious company (for example `76.555.444-6`). You land on an empty dashboard with a FyR accountant already assigned.
+   **Blog** (header on wide screens, and the footer) has four articles on the F29, IVA, the honorarios withholding and inicio de actividades, each with its official sources and an "en revisión por FyR" notice.
+3. **Comenzar** opens the registration form. It validates the RUT check digit, asks for the company's address, comuna, ciudad and an optional mobile (all fictitious in the demo), and never asks for SII or bank credentials. Optionally register a fictitious company (for example `76.555.444-6`, `Av. Ficticia 1234`, `+56 9 0000 0199`). You land on an empty dashboard with a FyR accountant already assigned.
 
 ## 2. Client: Valentina Rojas, Mi Empresa Demo SpA (2 min)
 1. Go to **Ingresar** and choose *Valentina Rojas*.
@@ -20,7 +21,7 @@ All data is fictitious. Start the stack as described in the README, then open ht
 ## 3. Accountant: María Fuentes, FyR (1.5 min)
 1. Go to **Ingresar** and choose *María Fuentes*.
 2. **Cartera** shows a traffic light per client, the F29 status, totals and pending documents. María only sees her four assigned clients.
-3. Open **Mi Empresa Demo SpA**. Each F29 line expands to its supporting documents. Approve it. The approval is bound to the data fingerprint (`input_hash`): if the movements change, approval is blocked.
+3. Open **Mi Empresa Demo SpA**. The header shows the company's address and mobile. Each F29 line expands to its supporting documents. Approve it. The approval is bound to the data fingerprint (`input_hash`): if the movements change, approval is blocked.
 4. Register the declaration with a fictitious folio. **The system never files with the SII.**
 5. **Cola de revisión**: return another client's F29 with a comment. That client sees the comment in Impuestos.
 

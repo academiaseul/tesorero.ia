@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { DemoBanner, Logo } from "@tesorero/ui";
 import { logout } from "@/app/actions";
+import { FyrLogo } from "./co-brand";
 import { TabNav, type Tab } from "./tab-nav";
 
 export function PortalShell({ home, tabs, title, subtitle, children, extra }: {
@@ -31,7 +32,7 @@ export function PortalShell({ home, tabs, title, subtitle, children, extra }: {
       <main id="contenido" className="mx-auto w-full max-w-6xl flex-1 px-5 py-8">{children}</main>
       <footer className="border-t border-line bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-4 text-xs text-ink-subtle">
-          <span>Con el respaldo profesional de <strong className="text-forest-900">FyR</strong></span>
+          <span className="inline-flex items-center gap-2">Con el respaldo profesional de <FyrLogo className="text-sm" /></span>
           <span>Prototipo · Datos ficticios</span>
         </div>
       </footer>

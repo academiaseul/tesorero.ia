@@ -7,20 +7,23 @@ import { ArrowRight, Check, Copy, Lock, Mail, MessageCircle, Minus, Phone, Plus,
 import { cn, isValidRut } from "@tesorero/ui";
 import type { Locale } from "@/lib/i18n";
 import {
-  EMPTY_CLIENT, MONTHLY, OTHER, PLAN, QTY_MAX, SERVICE_TEXT, UNIT_TEXT, calculate, canDT, canPrevired, dtSuspended,
-  decodeQuote, encodeQuote, quoteMessage, setOtherQty, setWorkers, showQty, toggle, ufc,
+  CLIENT_KEYS, EMPTY_CLIENT, MONTHLY, OTHER, PLAN, QTY_MAX, QUOTE_TEXT, SERVICE_TEXT, UNIT_TEXT, calculate, canDT, canPrevired,
+  dtSuspended, decodeQuote, encodeQuote, quoteDate, quoteMessage, setOtherQty, setWorkers, showQty, toggle, ufc,
   type ClientData, type OtherId, type Quote, type QuoteLine, type QuoteState, type Unit,
 } from "@/lib/quote";
 import { CONTACT_INBOX, FYR_CONTACT, MAILTO_MAX, isEmail, mailtoUrl, whatsappUrl } from "@/lib/fyr";
 import { MESSAGES, type CotizadorMessages } from "./messages";
 
-/** Today as dd-mm-aaaa, read on the client only (the server renders an empty string). */
+/**
+ * Today as yyyy-mm-dd (an `<input type="date">` value), read on the client only: the server renders ""
+ * so its HTML never disagrees with the visitor's clock or time zone.
+ */
 function useToday(): string {
   return useSyncExternalStore(
     () => () => {},
     () => {
       const d = new Date();
-      return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     },
     () => "",
   );
@@ -31,17 +34,22 @@ function useOrigin(): string {
   return useSyncExternalStore(() => () => {}, () => window.location.origin, () => "");
 }
 
-const CLIENT_FIELDS: { key: keyof ClientData; type?: string; autoComplete?: string; inputMode?: "tel" | "email" }[] = [
-  { key: "rut" },
-  { key: "razon", autoComplete: "organization" },
-  { key: "giro" },
-  { key: "contacto", autoComplete: "name" },
-  { key: "celular", type: "tel", autoComplete: "tel", inputMode: "tel" },
-  { key: "email", type: "email", autoComplete: "email", inputMode: "email" },
-  { key: "direccion", autoComplete: "street-address" },
-  { key: "comuna", autoComplete: "address-level3" },
-  { key: "ciudad", autoComplete: "address-level2" },
-];
+/** Input hints per client field. The order on screen is FyR's (CLIENT_KEYS). */
+const CLIENT_INPUT: Record<keyof ClientData, {
+  type?: string; autoComplete?: string; inputMode?: "tel" | "email"; maxLength?: number;
+}> = {
+  rut: {},
+  razon: { autoComplete: "organization" },
+  giro: {},
+  direccion: { autoComplete: "street-address", maxLength: 200 },
+  comuna: { autoComplete: "address-level3", maxLength: 80 },
+  ciudad: { autoComplete: "address-level2", maxLength: 80 },
+  celular: { type: "tel", autoComplete: "tel", inputMode: "tel", maxLength: 20 },
+  email: { type: "email", autoComplete: "email", inputMode: "email", maxLength: 254 },
+  contacto: { autoComplete: "name" },
+};
+
+const inputClass = "mt-1 block h-10 w-full min-w-0 rounded-lg border bg-white px-3 text-sm transition focus:border-forest-700";
 
 /**
  * The quote starts from the page URL (a shared link, or a history entry restored by Back/Forward),
@@ -57,7 +65,11 @@ export function Cotizador({ locale }: { locale: Locale }) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [client, setClient] = useState<ClientData>(EMPTY_CLIENT);
   const [rutTouched, setRutTouched] = useState(false);
+  // The quote date is today until the user picks another; null = not picked (follows today).
   const today = useToday();
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const dateValue = pickedDate ?? today;
+  const date = quoteDate(dateValue, locale);
   const origin = useOrigin();
   const quote = useMemo(() => calculate(state), [state]);
   const query = encodeQuote(state);
@@ -81,12 +93,12 @@ export function Cotizador({ locale }: { locale: Locale }) {
   const rutError = rutTouched && client.rut.trim() !== "" && !isValidRut(client.rut);
   const who = client.razon.trim() || client.contacto.trim();
   const link = shareUrl || undefined;
-  const whatsappText = quoteMessage(state, client, today, { locale, link });
+  const whatsappText = quoteMessage(state, client, date, { locale, link });
   /** mailto with the full quote; falls back to a compact body when the URL would be too long for mail apps. */
   const mailto = (subject: string, to: "fyr" | "contact", addr?: { to?: string; cc?: string }) => {
-    const full = mailtoUrl(subject, quoteMessage(state, client, today, { locale, markdown: false, to, link }), addr);
+    const full = mailtoUrl(subject, quoteMessage(state, client, date, { locale, markdown: false, to, link }), addr);
     return full.length <= MAILTO_MAX ? full
-      : mailtoUrl(subject, quoteMessage(state, client, today, { locale, markdown: false, compact: true, to, link }), addr);
+      : mailtoUrl(subject, quoteMessage(state, client, date, { locale, markdown: false, compact: true, to, link }), addr);
   };
   // Quote requests go to the site's contact inbox (FyR's until NEXT_PUBLIC_CONTACT_EMAIL is set), copying FyR otherwise.
   const mailHref = mailto(t.mailSubject(who || t.mailWho), "fyr",
@@ -116,6 +128,62 @@ export function Cotizador({ locale }: { locale: Locale }) {
     <>
       <div data-mobile-total className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-5 pb-28 pt-10 print:hidden lg:grid-cols-[1fr_380px] lg:pb-20">
         <div className="space-y-6">
+          {/* First, like FyR's own cotizador: what FyR needs to prepare the company's information with the SII. */}
+          <section aria-labelledby="cli-title" className="overflow-hidden rounded-2xl border border-line bg-white">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-5 py-4">
+              <h2 id="cli-title" className="font-semibold text-forest-900">{t.clientTitle}</h2>
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">{t.optional}</span>
+            </div>
+            <div className="px-5 pb-5 pt-4">
+              <p className="text-sm text-ink-muted">{t.clientLead}</p>
+              <p className="mb-4 mt-3 flex items-start gap-2 rounded-xl bg-canvas px-3 py-2.5 text-xs text-ink-muted">
+                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-700" aria-hidden />
+                {t.privacy}
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="min-w-0 text-sm">
+                  <label htmlFor="cli-fecha" className="font-medium text-forest-900">{t.dateLabel}</label>
+                  <input
+                    id="cli-fecha" type="date" value={dateValue}
+                    // Keeps the year at 4 digits (quoteDate's format), so the message and PDF never lose the date.
+                    max="9999-12-31"
+                    onChange={(e) => setPickedDate(e.target.value)}
+                    // Left empty, the date goes back to today: a quote always carries one.
+                    onBlur={(e) => { if (!e.target.value) setPickedDate(null); }}
+                    className={cn(inputClass, "border-line [&::-webkit-date-and-time-value]:text-left")}
+                  />
+                </div>
+                {CLIENT_KEYS.map((key, i) => {
+                  const f = CLIENT_INPUT[key];
+                  const isRut = key === "rut";
+                  const invalid = isRut && rutError;
+                  return (
+                    // The date sits alone on the first row; the client's details start on the next one.
+                    <div key={key} className={cn("min-w-0 text-sm", i === 0 && "sm:col-start-1")}>
+                      <label htmlFor={`cli-${key}`} className="font-medium text-forest-900">{t.fields[key]}</label>
+                      <input
+                        id={`cli-${key}`} type={f.type ?? "text"} autoComplete={f.autoComplete} inputMode={f.inputMode}
+                        maxLength={f.maxLength ?? 120}
+                        value={client[key]}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setClient((c) => ({ ...c, [key]: v }));
+                          if (isRut) setRutTouched(false);
+                        }}
+                        onBlur={isRut ? () => setRutTouched(true) : undefined}
+                        placeholder={isRut ? "76.123.456-0" : undefined}
+                        aria-invalid={invalid ? true : undefined}
+                        aria-describedby={invalid ? "rut-error" : undefined}
+                        className={cn(inputClass, invalid ? "border-danger-700" : "border-line")}
+                      />
+                      {invalid ? <p id="rut-error" role="alert" className="mt-1 text-xs text-danger-700">{t.rutError}</p> : null}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
           <Group n={1} title={t.groups.plan.title} subtitle={t.groups.plan.subtitle}>
             <ServiceRow
               id="plan" name={names.plan.name} description={names.plan.note}
@@ -171,49 +239,6 @@ export function Cotizador({ locale }: { locale: Locale }) {
               );
             })}
           </Group>
-
-          <details className="group rounded-2xl border border-line bg-white open:shadow-[var(--shadow-card)]">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
-              <span>
-                <span className="block font-semibold text-forest-900">{t.clientTitle} <span className="font-normal text-ink-muted">{t.optional}</span></span>
-                <span className="mt-0.5 block text-sm text-ink-muted">{t.clientLead}</span>
-              </span>
-              <Plus className="h-5 w-5 shrink-0 text-forest-700 transition-transform group-open:rotate-45" aria-hidden />
-            </summary>
-            <div className="border-t border-line px-5 pb-5 pt-4">
-              <p className="mb-4 flex items-start gap-2 rounded-xl bg-canvas px-3 py-2.5 text-xs text-ink-muted">
-                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest-700" aria-hidden />
-                {t.privacy}
-              </p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {CLIENT_FIELDS.map((f) => {
-                  const isRut = f.key === "rut";
-                  const invalid = isRut && rutError;
-                  return (
-                    <div key={f.key} className="text-sm">
-                      <label htmlFor={`cli-${f.key}`} className="font-medium text-forest-900">{t.fields[f.key]}</label>
-                      <input
-                        id={`cli-${f.key}`} type={f.type ?? "text"} autoComplete={f.autoComplete} inputMode={f.inputMode} maxLength={120}
-                        value={client[f.key]}
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          setClient((c) => ({ ...c, [f.key]: v }));
-                          if (isRut) setRutTouched(false);
-                        }}
-                        onBlur={isRut ? () => setRutTouched(true) : undefined}
-                        placeholder={isRut ? "76.123.456-0" : undefined}
-                        aria-invalid={invalid ? true : undefined}
-                        aria-describedby={invalid ? "rut-error" : undefined}
-                        className={cn("mt-1 block h-10 w-full rounded-lg border bg-white px-3 text-sm transition focus:border-forest-700",
-                          invalid ? "border-danger-700" : "border-line")}
-                      />
-                      {invalid ? <p id="rut-error" className="mt-1 text-xs text-danger-700">{t.rutError}</p> : null}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </details>
         </div>
 
         <Summary t={t} locale={locale} quote={quote} plan={state.plan} whatsappText={whatsappText} mailHref={mailHref} names={names}
@@ -221,7 +246,7 @@ export function Cotizador({ locale }: { locale: Locale }) {
       </div>
 
       <MobileTotal t={t} locale={locale} quote={quote} />
-      <PrintQuote t={t} locale={locale} quote={quote} plan={state.plan} client={client} today={today} names={names} shareUrl={shareUrl} />
+      <PrintQuote t={t} locale={locale} quote={quote} plan={state.plan} client={client} date={date} names={names} shareUrl={shareUrl} />
     </>
   );
 }
@@ -551,16 +576,13 @@ function MobileTotal({ t, locale, quote }: { t: CotizadorMessages; locale: Local
 }
 
 /** Clean, print-only document for "Guardar como PDF". */
-function PrintQuote({ t, locale, quote, plan, client, today, names, shareUrl }: {
-  t: CotizadorMessages; locale: Locale; quote: Quote; plan: boolean; client: ClientData; today: string; names: Names;
+function PrintQuote({ t, locale, quote, plan, client, date, names, shareUrl }: {
+  t: CotizadorMessages; locale: Locale; quote: Quote; plan: boolean; client: ClientData; date: string; names: Names;
   shareUrl: string;
 }) {
-  const c = t.printClient;
-  const rows = ([
-    [c.razon, client.razon], [c.rut, client.rut], [c.giro, client.giro], [c.contacto, client.contacto],
-    [c.celular, client.celular], [c.email, client.email], [c.direccion, client.direccion],
-    [c.location, [client.comuna, client.ciudad].filter((v) => v.trim()).join(", ")],
-  ] as [string, string][]).filter(([, v]) => v.trim());
+  // Same labels and order (FyR's) as the WhatsApp / e-mail message; only the fields that were filled in.
+  const labels = QUOTE_TEXT[locale].fields;
+  const rows = CLIENT_KEYS.map((k) => [k, labels[k], client[k].trim()] as const).filter(([, , v]) => v);
   const units = UNIT_TEXT[locale];
   const table = (title: string, lines: QuoteLine[], label: string, total: number, perMonth: boolean) => (
     <section className="mt-6 break-inside-avoid">
@@ -585,11 +607,11 @@ function PrintQuote({ t, locale, quote, plan, client, today, names, shareUrl }: 
           <p className="text-lg font-bold">{plan ? t.printTitlePlan : t.printTitleGeneric}</p>
           <p className="text-sm">Tesorero.ai × {FYR_CONTACT.legalName}</p>
         </div>
-        <p className="text-sm">{t.printDate} {today}</p>
+        {date ? <p className="text-sm">{t.printDate} {date}</p> : null}
       </header>
       {rows.length ? (
         <section className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
-          {rows.map(([k, v]) => <p key={k}><span className="font-semibold">{k}:</span> {v}</p>)}
+          {rows.map(([k, label, v]) => <p key={k} className="break-words"><span className="font-semibold">{label}:</span> {v}</p>)}
         </section>
       ) : null}
       {quote.monthly.length ? table(t.monthlyBlock, quote.monthly, t.totalMonthly, quote.totalMonthly, true) : null}

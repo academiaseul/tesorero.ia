@@ -6,7 +6,7 @@ AI-native accounting for Chilean pymes and independientes, with professional sup
 
 | Path | What |
 |---|---|
-| `apps/tesorero` | Next.js: landing, planes, cotizador FyR, registro (public site in Spanish and English), client portal `/app`, accountant portal `/contador`, admin `/admin` |
+| `apps/tesorero` | Next.js: landing, planes, cotizador FyR, registro, blog (public site in Spanish and English), client portal `/app`, accountant portal `/contador`, admin `/admin` |
 | `apps/fyr` | Next.js: renewed FyR website (structural placeholder in Sprint 0) |
 | `packages/ui` | Design system: tokens, components, es-CL formatters |
 | `services/api` | FastAPI: identity + RLS, ledger, documents, F29 engine and workflow, assistant, mock Emisso |

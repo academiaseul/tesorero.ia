@@ -2,35 +2,44 @@ import { Logo } from "@tesorero/ui";
 import { FYR_CONTACT } from "@/lib/fyr";
 
 /**
- * FyR's official logo, once FyR supplies the file: put it in /public/brand/ and set it here.
- * Until then FyR is shown as a plain typographic name (not a recreation of their logo).
+ * FyR Consultores y Auditores logo, redrawn as a vector from the artwork FyR shared (navy "F"
+ * frame with a teal "R"). Replace with FyR's official vector file if they send one.
+ * On dark surfaces the navy parts turn white so the logo stays legible; the teal stays.
  */
-const FYR_LOGO: { src: string; width: number; height: number } | null = null;
+export const FYR_MARK = {
+  viewBox: "78 63 354 376",
+  frame: "M80 65H430L390 128H143V437H80Z",
+  r: "M193 175H390V350H350L425 437H338L258 350V437H193V292H330V238H193Z",
+  navy: "#2A374B",
+  teal: "#2490AA",
+} as const;
 
-/** "FyR Consultores y Auditores" set in type, sized by the parent's font size. */
-export function FyrWordmark({ inverted = false, className = "" }: { inverted?: boolean; className?: string }) {
-  if (FYR_LOGO) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- small static brand file, no optimisation needed
-      <img src={FYR_LOGO.src} width={FYR_LOGO.width} height={FYR_LOGO.height} alt={FYR_CONTACT.name}
-        className={`h-[1.6em] w-auto ${className}`} />
-    );
-  }
+export function FyrMark({ inverted = false, className = "h-8 w-8" }: { inverted?: boolean; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-[0.45em] ${className}`}>
-      <span aria-hidden className={`text-[1.3em] font-bold leading-none tracking-[-0.02em] ${inverted ? "text-white" : "text-forest-900"}`}>
-        FyR
-      </span>
-      <span aria-hidden className={`border-l pl-[0.5em] text-[0.5em] font-semibold uppercase leading-[1.2] tracking-[0.16em] ${
-        inverted ? "border-white/30 text-white/70" : "border-forest-900/25 text-ink-muted"}`}>
-        Consultores<br />y Auditores
+    <svg viewBox={FYR_MARK.viewBox} className={className} aria-hidden="true">
+      <path d={FYR_MARK.frame} fill={inverted ? "#FFFFFF" : FYR_MARK.navy} />
+      <path d={FYR_MARK.r} fill={FYR_MARK.teal} />
+    </svg>
+  );
+}
+
+/** FyR mark + "Consultores & Auditores", sized by the parent's font size. */
+export function FyrLogo({ inverted = false, className = "" }: { inverted?: boolean; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-[0.35em] ${className}`}>
+      <FyrMark inverted={inverted} className="h-[1.75em] w-[1.65em] shrink-0" />
+      <span aria-hidden className={`text-[0.78em] font-normal leading-[1.05] tracking-[-0.005em] ${inverted ? "text-white" : "text-[#2A374B]"}`}>
+        Consultores<br />&amp; Auditores
       </span>
       <span className="sr-only">{FYR_CONTACT.name}</span>
     </span>
   );
 }
 
-/** Partnership lockup: tesorero.ai × FyR Consultores y Auditores. */
+/** @deprecated Use FyrLogo. Kept so older imports keep working. */
+export const FyrWordmark = FyrLogo;
+
+/** Partnership lockup: tesorero.ai × FyR Consultores & Auditores. */
 export function CoBrand({ inverted = false, className = "" }: { inverted?: boolean; className?: string }) {
   return (
     // Wraps onto two lines on very narrow phones instead of widening the page.
@@ -39,7 +48,7 @@ export function CoBrand({ inverted = false, className = "" }: { inverted?: boole
         <Logo inverted={inverted} />
         <span aria-hidden className={`text-lg font-light ${inverted ? "text-white/45" : "text-ink-subtle"}`}>×</span>
       </span>
-      <FyrWordmark inverted={inverted} className="text-xl" />
+      <FyrLogo inverted={inverted} className="text-xl" />
     </span>
   );
 }

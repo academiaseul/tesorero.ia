@@ -1,26 +1,39 @@
 import { cn } from "../cn";
 
 /**
- * Original Tesorero.ai mark: a geometric "T" built from a cap bar and an offset stem,
- * with a mint step that reads as a rising ledger line.
+ * Tesorero.ai mark (preliminary geometric concept): a "T" whose cap ends in a diagonal cut,
+ * with an emerald panel folding away from it, like a page turning. Brand colours: Intelligence
+ * #52E5AA and Emerald #238A65 (Midnight #101D19 behind it on dark surfaces).
+ * The geometry is exported so the favicon and Open Graph images stay identical.
  */
-export function LogoMark({ className, inverted = false }: { className?: string; inverted?: boolean }) {
-  const ink = inverted ? "#ffffff" : "#102820";
+export const LOGO_MARK = {
+  viewBox: "36 50 392 390",
+  t: "M38 52H422L345 140H270V350L178 437V140H38Z",
+  panel: "M302 180L426 60V200L302 320Z",
+  mint: "#52E5AA",
+  emerald: "#238A65",
+  midnight: "#101D19",
+} as const;
+
+export function LogoMark({ className }: { className?: string; inverted?: boolean }) {
   return (
-    <svg viewBox="0 0 32 32" className={cn("h-8 w-8", className)} aria-hidden="true">
-      <rect x="3" y="4" width="26" height="7" rx="1.5" fill={ink} />
-      <path d="M12.5 11h7v15.5a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5z" fill={ink} />
-      <path d="M19.5 15h5.5a1.5 1.5 0 0 1 1.5 1.5V19h-7z" fill="#58E4AA" />
+    <svg viewBox={LOGO_MARK.viewBox} className={cn("h-8 w-8", className)} aria-hidden="true">
+      <path d={LOGO_MARK.t} fill={LOGO_MARK.mint} />
+      <path d={LOGO_MARK.panel} fill={LOGO_MARK.emerald} />
     </svg>
   );
 }
 
+/** Mark + "tesorero.ai" wordmark. `inverted` for dark surfaces. */
 export function Logo({ className, inverted = false }: { className?: string; inverted?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
-      <LogoMark inverted={inverted} />
-      <span className={cn("text-xl font-semibold tracking-tight", inverted ? "text-white" : "text-forest-900")}>
-        tesorero<span className="text-mint-500">.ai</span>
+      <LogoMark />
+      <span
+        className={cn("text-xl font-bold tracking-[-0.03em]", inverted ? "text-white" : "text-[#101D19]")}
+        aria-hidden="true"
+      >
+        tesorero<span className={inverted ? "text-[#52E5AA]" : "text-[#238A65]"}>.ai</span>
       </span>
       <span className="sr-only">Tesorero.ai</span>
     </span>

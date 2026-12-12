@@ -10,7 +10,7 @@ import { getLocale } from "@/lib/locale";
 const T = {
   es: {
     home: "Tesorero.ai, inicio", nav: "Principal",
-    security: "Seguridad", plans: "Planes", quote: "Cotizar", login: "Ingresar", start: "Comenzar",
+    security: "Seguridad", plans: "Planes", quote: "Cotizar", login: "Ingresar", start: "Comenzar", blog: "Blog",
     blurb: "Contabilidad simplificada para pymes e independientes en Chile, con el respaldo profesional de FyR Consultores y Auditores.",
     product: "Producto", quoteFull: "Cotizador FyR", signup: "Crear cuenta", contact: "Contacto",
     office: "Oficina FyR", officeLabel: "Ver la oficina de FyR en Google Maps (se abre en otra pestaña)",
@@ -20,7 +20,7 @@ const T = {
   },
   en: {
     home: "Tesorero.ai, home", nav: "Main",
-    security: "Security", plans: "Plans", quote: "Get a quote", login: "Log in", start: "Get started",
+    security: "Security", plans: "Plans", quote: "Get a quote", login: "Log in", start: "Get started", blog: "Blog",
     blurb: "Simplified accounting for small businesses and freelancers in Chile, backed by the professional team at FyR Consultores y Auditores.",
     product: "Product", quoteFull: "FyR quote builder", signup: "Create account", contact: "Contact",
     office: "FyR office", officeLabel: "See FyR's office on Google Maps (opens in a new tab)",
@@ -46,6 +46,7 @@ export async function MarketingHeader({ dark = false, overlay = false }: { dark?
         <nav className="flex items-center gap-0 text-sm lg:gap-1.5" aria-label={t.nav}>
           <Link href="/#seguridad" className={`hidden lg:inline ${link}`}>{t.security}</Link>
           <Link href="/planes" className={link}>{t.plans}</Link>
+          <Link href="/blog" className={`hidden lg:inline ${link}`}>{t.blog}</Link>
           <Link href="/cotizador" className={link}>{t.quote}</Link>
           <Link href="/ingresar" className={link}>{t.login}</Link>
           <span className="ml-1 hidden md:inline-flex"><Link href="/registro" className={buttonClass("primary", "sm", "whitespace-nowrap")}>{t.start}</Link></span>
@@ -85,6 +86,7 @@ export async function MarketingFooter({ className = "" }: { className?: string }
           <p className="font-semibold text-white">{t.product}</p>
           <ul className="mt-3 space-y-2 text-forest-100/80">
             <li><Link href="/planes" className="hover:text-white">{t.plans}</Link></li>
+            <li><Link href="/blog" className="hover:text-white">{t.blog}</Link></li>
             <li><Link href="/cotizador" className="hover:text-white">{t.quoteFull}</Link></li>
             <li><Link href="/registro" className="hover:text-white">{t.signup}</Link></li>
             <li><Link href="/ingresar" className="hover:text-white">{t.login}</Link></li>

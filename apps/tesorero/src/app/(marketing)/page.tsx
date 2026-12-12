@@ -4,7 +4,7 @@ import {
   BadgeCheck, Bot, Database, Eye, FileCheck2, KeyRound, Lock, ScrollText, ShieldCheck, Sparkles, UsersRound,
 } from "lucide-react";
 import { DemoBanner, Typewriter, buttonClass, clp } from "@tesorero/ui";
-import { CoBrand } from "@/components/co-brand";
+import { CoBrand, FyrMark } from "@/components/co-brand";
 import { DotGlobe } from "@/components/dot-globe";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing-header";
 import { MagneticPill } from "@/components/magnetic-pill";
@@ -256,8 +256,8 @@ function ProductPreview({ t, locale }: { t: Messages["preview"]; locale: Locale 
 function FyrSeal({ className = "", subtitle }: { className?: string; subtitle: string }) {
   return (
     <div className={`flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 ${className}`}>
-      <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-mint-500 font-semibold tracking-tight text-forest-950">
-        FyR
+      <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white">
+        <FyrMark className="h-7 w-7" />
       </span>
       <div className="min-w-0">
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mint-400/80">Powered by</p>

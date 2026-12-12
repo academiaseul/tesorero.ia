@@ -71,6 +71,16 @@ describe("quoteMessage with link and recipient", () => {
     expect(en).toContain("Here is a quote from FyR Consultores y Auditores");
     expect(en.endsWith(`View or adjust this quote: ${link}`)).toBe(true);
   });
+
+  it("keeps the date and the client's details, in FyR's order, in the compact e-mail body", () => {
+    const client = { ...EMPTY_CLIENT, contacto: "Ana Demo", celular: "+56 9 0000 0101", comuna: "Ñuñoa", rut: "76.555.444-6" };
+    const msg = quoteMessage(fyrExample(), client, "11-12-2026", { markdown: false, compact: true, link: "https://x.test/c" });
+    expect(msg).toContain("Fecha: 11-12-2026");
+    const order = ["• RUT:", "• Comuna:", "• Celular:", "• Contacto:", "• Cantidad de trabajadores: 12"].map((l) => msg.indexOf(l));
+    expect(order.every((i) => i > 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(msg).not.toContain("Servicios cotizados");
+  });
 });
 
 describe("resolveContactInbox (NEXT_PUBLIC_CONTACT_EMAIL)", () => {

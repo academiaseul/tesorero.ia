@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { HTML_LANG } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { SITE_INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const META = {
@@ -17,11 +18,16 @@ const META = {
 } as const;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const m = META[await getLocale()];
+  const locale = await getLocale();
+  const m = META[locale];
   return {
+    metadataBase: new URL(SITE_URL),
     title: { default: m.title, template: "%s · Tesorero.ai" },
     description: m.description,
-    robots: { index: false, follow: false }, // prototype: keep out of search engines
+    applicationName: SITE_NAME,
+    // Prototype: kept out of search engines until NEXT_PUBLIC_SITE_INDEXABLE=true (see lib/site.ts).
+    robots: SITE_INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
+    openGraph: { siteName: SITE_NAME, locale: locale === "en" ? "en_US" : "es_CL", type: "website" },
   };
 }
 

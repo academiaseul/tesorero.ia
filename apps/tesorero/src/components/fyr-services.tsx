@@ -2,6 +2,7 @@ import { Calculator, FileCheck2, Percent, Gavel, Mail, MapPin, Phone, TrendingUp
 import { FYR_CONTACT, FYR_SERVICES, FYR_SERVICE_KEYS } from "@/lib/fyr";
 import type { Dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { FyrLogo } from "./co-brand";
 
 const ICONS = {
   contabilidad: Calculator,
@@ -40,6 +41,7 @@ export async function FyrServices({ className = "" }: { className?: string }) {
       <div className="mx-auto max-w-6xl px-5 py-20">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
           <div>
+            <FyrLogo inverted className="mb-6 text-lg" />
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-mint-500">{t.eyebrow}</p>
             <h2 id="fyr-servicios" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{t.title}</h2>
             <p className="mt-4 max-w-md text-forest-100/80">{t.lead}</p>

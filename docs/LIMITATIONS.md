@@ -31,12 +31,16 @@ This is a **demonstration prototype with synthetic data**. Do not use it with re
 
 ## Engineering
 - **Docker is not installed on the development machine.** `infra/docker-compose.yml` and `services/api/Dockerfile` are written but **were not run**. Local development and tests use an embedded PostgreSQL 16 (`pgserver`) instead.
-- The **GitHub CLI is not installed.** Work is on local stacked feature branches. Nothing has been pushed, and no issues or PRs were created.
+- The **GitHub CLI is not installed.** Work is pushed to the `chore/vercel-deploy` branch. No PR is open and nothing is merged to `main`.
 - The **CI workflow was not executed.** It runs lint, typecheck, tests and build on GitHub Actions and has not run yet.
-- **Lighthouse accessibility was not measured.** Pages use semantic landmarks, labels, focus styles, `aria-live` regions, a skip link and reduced-motion support, but no automated a11y audit ran. The layout was checked by hand at 375 px and desktop widths.
+- **Lighthouse accessibility was not measured.** Pages use semantic landmarks, labels, focus styles, `aria-live` regions, a skip link and reduced-motion support, but no automated a11y audit ran. The layout was checked by hand at 320 px, 375 px, 1024 px and desktop widths.
 - The demo calendar is pinned to `DEMO_TODAY=2026-12-11`, so the synthetic story stays stable. Audit timestamps use the real clock.
 - The FyR website is only a structural placeholder. Its content and brand usage need FyR approval (Sprint 1).
 - Plan prices other than Esencial (1,50 UF, FyR's "Plan Contabilidad Simplificada") are placeholders, and their IVA treatment is not defined yet.
+- **Blog articles are not reviewed by FyR yet.** The four posts were fact-checked against SII and BCN sources on 11-12-2026, but every page carries an "en revisión por FyR" notice until a FyR accountant signs off (`review.status` in each post, see [BLOG.md](BLOG.md)). Rules change by year (the honorarios withholding goes from 15,25 % in 2026 to 16 % in 2027), so posts need a yearly review.
+- **Search indexing is off.** `robots.txt` disallows everything and pages send `noindex` until `NEXT_PUBLIC_SITE_INDEXABLE=true` and the real domain is set in `NEXT_PUBLIC_SITE_URL`. Spanish and English share one URL (the language is a cookie), so search engines only see Spanish and there are no `hreflang` alternates.
+- **Logos.** The Tesorero.ai mark is the preliminary geometric concept. The FyR logo was redrawn as a vector from a small image; replace it with FyR's official file when they send it (`apps/tesorero/src/components/co-brand.tsx`).
+- **Company contact data** (address, comuna, ciudad, mobile) is collected at sign-up and shown to the FyR accountant. Only Chilean mobiles are accepted (no landlines). Companies created before migration `0003` have none, and there is no screen to edit it yet.
 - **The cotizador (`/cotizador`) uses FyR's real prices and real contact channels.** Its add-on services (remuneraciones, Previred, DT, F22, finiquitos, trámites SII…) are FyR services sold outside the platform: they are priced in the cotizador but not modeled by the accounting engine, and choosing them does not change the account created in `/registro`.
 - **The site has no inbox of its own yet.** Quote e-mails go to FyR until `NEXT_PUBLIC_CONTACT_EMAIL` is set (planned: info@tesorero.ai, after the domain is bought). Sending is always done from the visitor's own mail app; Tesorero.ai sends and stores nothing.
 - **English is available for the public site only** (`?lang=en` or the ES | EN switch; stored in the `tz_lang` cookie). The portals (`/app`, `/contador`, `/admin`), API error messages and AI-assistant replies are Spanish-only for now.

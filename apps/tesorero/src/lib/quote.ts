@@ -256,7 +256,7 @@ type QuoteText = {
   services: string; monthly: string; other: string; none: string; totals: string;
   totalMonthly: string; totalOther: string; perMonth: string; onceNote: string; workersShort: string;
   ufNote: string; minContract: string; closing: string; closingContact: string; link: string; seeLink: string; attachPdf: string;
-  fields: Record<keyof ClientData | "location", string>;
+  fields: Record<keyof ClientData, string>;
 };
 
 export const QUOTE_TEXT: Dict<QuoteText> = {
@@ -275,8 +275,8 @@ export const QUOTE_TEXT: Dict<QuoteText> = {
     seeLink: "El detalle completo está en el enlace de abajo.",
     attachPdf: "Adjunta el PDF de la cotización para ver el detalle completo.",
     fields: {
-      contacto: "Contacto", razon: "Razón social", rut: "RUT", giro: "Giro", celular: "Celular", email: "Email",
-      direccion: "Dirección", comuna: "Comuna", ciudad: "Ciudad", location: "Ubicación",
+      rut: "RUT", razon: "Razón social", giro: "Giro", direccion: "Dirección", comuna: "Comuna", ciudad: "Ciudad",
+      celular: "Celular", email: "Email", contacto: "Contacto",
     },
   },
   en: {
@@ -294,8 +294,8 @@ export const QUOTE_TEXT: Dict<QuoteText> = {
     seeLink: "See the full breakdown at the link below.",
     attachPdf: "Please attach the quote PDF for the full breakdown.",
     fields: {
-      contacto: "Contact", razon: "Company name", rut: "RUT (tax ID)", giro: "Business activity", celular: "Mobile",
-      email: "Email", direccion: "Address", comuna: "Comuna", ciudad: "City", location: "Location",
+      rut: "RUT (tax ID)", razon: "Company name", giro: "Business activity", direccion: "Address", comuna: "Comuna",
+      ciudad: "City", celular: "Mobile", email: "Email", contacto: "Contact",
     },
   },
 };
@@ -309,6 +309,31 @@ export const EMPTY_CLIENT: ClientData = {
   rut: "", razon: "", giro: "", direccion: "", comuna: "", ciudad: "", celular: "", email: "", contacto: "",
 };
 
+/**
+ * FyR's order (its own cotizador) for the client's details, which FyR uses to prepare the company's
+ * information with the SII. The form, the messages and the PDF all follow it.
+ */
+export const CLIENT_KEYS = [
+  "rut", "razon", "giro", "direccion", "comuna", "ciudad", "celular", "email", "contacto",
+] as const satisfies readonly (keyof ClientData)[];
+
+const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * The quote date, from an `<input type="date">` value (yyyy-mm-dd): es "11-12-2026" (dd-mm-aaaa);
+ * en "11 Dec 2026", with the month in words so it can't be read month-first. Not a real date → "".
+ */
+export function quoteDate(iso: string, locale: Locale = "es"): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!m) return "";
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  // setUTCFullYear, not Date.UTC: Date.UTC reads years 0–99 as 1900–1999.
+  const check = new Date(0);
+  check.setUTCFullYear(y, mo - 1, d);
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return "";
+  return locale === "en" ? `${d} ${MONTHS_EN[mo - 1]} ${m[1]}` : `${m[3]}-${m[2]}-${m[1]}`;
+}
+
 export const quoteTitle = (s: QuoteState, locale: Locale) => (s.plan ? QUOTE_TEXT[locale].titlePlan : QUOTE_TEXT[locale].titleGeneric);
 
 /** Strip characters WhatsApp treats as formatting so typed values can't restyle the message. */
@@ -321,7 +346,8 @@ const clean = (v: string, markdown: boolean) => {
  * Plain-text quote for WhatsApp (`markdown`, with *bold* markers) or e-mail (plain).
  * `compact` keeps only header, client and totals (for mailto length limits).
  * `to`: "fyr" (default) closes with a request to FyR; "contact" closes as a quote shared with someone else.
- * `link`: shareable URL of this quote, added at the end. Only fields the user filled in are included.
+ * `link`: shareable URL of this quote, added at the end. `date` is shown as given (see quoteDate) and
+ * left out when empty. Only client fields the user filled in are included, in FyR's order (CLIENT_KEYS).
  */
 export function quoteMessage(
   s: QuoteState, client: ClientData, date: string,
@@ -334,14 +360,10 @@ export function quoteMessage(
   const b = (t: string) => (md ? `*${t}*` : t);
   const q = calculate(s);
   const c = Object.fromEntries(Object.entries(client).map(([k, v]) => [k, clean(v, md)])) as ClientData;
-  const lines: string[] = [b(quoteTitle(s, locale)), `${b(T.date)} ${date}`, ""];
+  const day = date.trim();
+  const lines: string[] = [b(quoteTitle(s, locale)), ...(day ? [`${b(T.date)} ${day}`] : []), ""];
 
-  const data: [string, string][] = [
-    [T.fields.contacto, c.contacto], [T.fields.razon, c.razon], [T.fields.rut, c.rut], [T.fields.giro, c.giro],
-    [T.fields.celular, c.celular], [T.fields.email, c.email], [T.fields.direccion, c.direccion],
-    [T.fields.location, [c.comuna, c.ciudad].filter(Boolean).join(", ")],
-  ];
-  const filled = data.filter(([, v]) => v);
+  const filled = CLIENT_KEYS.map((k) => [T.fields[k], c[k]] as const).filter(([, v]) => v);
   if (filled.length || s.rem) {
     lines.push(b(T.client));
     filled.forEach(([k, v]) => lines.push(`• ${k}: ${v}`));

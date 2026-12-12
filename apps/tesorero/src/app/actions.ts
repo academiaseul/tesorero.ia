@@ -3,9 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
+import { getLocale } from "@/lib/locale";
 import { HOME } from "@/lib/me";
+import { normalizeMobile } from "@/lib/phone";
 import { clearSession, setSession, setTenant } from "@/lib/session";
 import type { Me, User } from "@/lib/types";
+import { MESSAGES as REGISTRO } from "./(marketing)/registro/messages";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
@@ -34,13 +37,28 @@ export async function switchTenant(tenantId: string, to: string) {
 }
 
 export async function register(_: ActionState, form: FormData): Promise<ActionState> {
+  const text = (name: string) => String(form.get(name) ?? "").trim();
+  const address = text("address"), comuna = text("comuna"), city = text("city");
+  const phone = text("phone") || null;
+  // Same rules the API applies (it normalizes the phone), checked first so the visitor gets a
+  // message in their language rather than the API's Spanish one (the form sends noValidate).
+  const t = REGISTRO[await getLocale()].form;
+  if (text("legal_name").length < 3) return { error: t.legalNameError };
+  if (text("giro").length < 3) return { error: t.giroError };
+  if (address.length < 3) return { error: t.addressError };
+  if (comuna.length < 2) return { error: t.comunaError };
+  if (city.length < 2) return { error: t.cityError };
+  if (phone && !normalizeMobile(phone)) return { error: t.phoneError };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text("email"))) return { error: t.emailError };
+  if (text("full_name").length < 3) return { error: t.fullNameError };
   let res: { token: string; tenant_id: string };
   try {
     res = await api("/public/register", {
       method: "POST", auth: false, tenantId: null,
       body: {
-        legal_name: form.get("legal_name"), rut: form.get("rut"), giro: form.get("giro"),
-        plan: form.get("plan"), email: form.get("email"), full_name: form.get("full_name"),
+        legal_name: text("legal_name"), rut: form.get("rut"), giro: text("giro"),
+        address, comuna, city, phone,
+        plan: form.get("plan"), email: text("email"), full_name: text("full_name"),
         accept_synthetic: form.get("accept_synthetic") === "on",
       },
     });

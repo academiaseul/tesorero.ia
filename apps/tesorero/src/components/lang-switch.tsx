@@ -21,10 +21,10 @@ export function LangSwitch({ locale, dark = false }: { locale: Locale; dark?: bo
     <div
       role="group"
       aria-label={locale === "en" ? "Language" : "Idioma"}
-      className={`flex items-center gap-0.5 rounded-full border p-0.5 pl-1.5 font-mono text-[11px] uppercase tracking-[0.12em] ${
+      className={`flex items-center gap-0.5 rounded-full border p-0.5 font-mono sm:pl-1.5 text-[11px] uppercase tracking-[0.12em] ${
         dark ? "border-white/25 bg-white/[0.04]" : "border-line bg-white"}`}
     >
-      <Globe aria-hidden className={`h-3.5 w-3.5 shrink-0 ${dark ? "text-mint-400" : "text-mint-700"}`} />
+      <Globe aria-hidden className={`hidden h-3.5 w-3.5 shrink-0 sm:block ${dark ? "text-mint-400" : "text-mint-700"}`} />
       {LOCALES.map((l) => {
         const active = l === locale;
         return (

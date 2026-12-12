@@ -2,6 +2,7 @@ import { Badge, Button, Callout, Card, PageHeader, Select, date } from "@tesorer
 import { assignAccountant } from "@/app/actions";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { api } from "@/lib/api";
+import { formatMobile } from "@/lib/phone";
 import type { Tenant, User } from "@/lib/types";
 
 export const metadata = { title: "Empresas" };
@@ -40,6 +41,7 @@ export default async function AdminTenants() {
                   <td className="px-5 py-3">
                     <p className="font-medium">{t.legal_name}</p>
                     <p className="text-xs text-ink-subtle">{t.rut} · {t.members} usuario(s) {t.is_synthetic ? "· ficticia" : ""}</p>
+                    <ContactLine tenant={t} />
                   </td>
                   <td className="px-5 py-3"><Badge>{PLAN[t.plan] ?? t.plan}</Badge></td>
                   <td className="px-5 py-3">{t.accountants.map((a) => a.full_name).join(", ") || <span className="text-danger-700">Sin asignar</span>}</td>
@@ -64,4 +66,11 @@ export default async function AdminTenants() {
       </Card>
     </>
   );
+}
+
+/** Address and mobile the company gave at sign-up; nothing for companies without them. */
+function ContactLine({ tenant: t }: { tenant: Tenant }) {
+  const address = [t.address, t.comuna, t.city].filter(Boolean).join(", ");
+  const line = [address, t.phone ? formatMobile(t.phone) : ""].filter(Boolean).join(" · ");
+  return line ? <p className="text-xs text-ink-subtle">{line}</p> : null;
 }

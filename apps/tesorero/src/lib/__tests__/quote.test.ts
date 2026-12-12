@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  EMPTY_CLIENT, MIN_WORKERS_DT, MONTHLY, OTHER, PLAN, PLAN_INCLUDES, PLAN_REQUIREMENTS, QTY_MAX, QUOTE_TEXT,
-  SERVICE_TEXT, UNIT_TEXT, calculate, canDT, canPrevired, dtSuspended, initialQuote, quoteMessage, quoteTitle,
-  setOtherQty, setWorkers, showQty, toQty, toggle, ufc, type QuoteState,
+  CLIENT_KEYS, EMPTY_CLIENT, MIN_WORKERS_DT, MONTHLY, OTHER, PLAN, PLAN_INCLUDES, PLAN_REQUIREMENTS, QTY_MAX, QUOTE_TEXT,
+  SERVICE_TEXT, UNIT_TEXT, calculate, canDT, canPrevired, dtSuspended, initialQuote, quoteDate, quoteMessage, quoteTitle,
+  setOtherQty, setWorkers, showQty, toQty, toggle, ufc, type ClientData, type QuoteState,
 } from "../quote";
 
 const ALL = [PLAN, ...MONTHLY, ...OTHER];
@@ -47,6 +47,43 @@ describe("translations are complete", () => {
     expect(PLAN_REQUIREMENTS.en.length).toBe(PLAN_REQUIREMENTS.es.length);
     expect(Object.keys(QUOTE_TEXT.en).sort()).toEqual(Object.keys(QUOTE_TEXT.es).sort());
   });
+  it("labels every client field in both languages", () => {
+    for (const locale of ["es", "en"] as const) {
+      expect(Object.keys(QUOTE_TEXT[locale].fields).sort()).toEqual([...CLIENT_KEYS].sort());
+    }
+  });
+});
+
+describe("client details (FyR's order)", () => {
+  it("follows FyR's cotizador: RUT, razón social, giro, dirección, comuna, ciudad, celular, email, contacto", () => {
+    expect(CLIENT_KEYS).toEqual(["rut", "razon", "giro", "direccion", "comuna", "ciudad", "celular", "email", "contacto"]);
+  });
+  it("covers every ClientData field exactly once", () => {
+    expect([...CLIENT_KEYS].sort()).toEqual(Object.keys(EMPTY_CLIENT).sort());
+    expect(new Set(CLIENT_KEYS).size).toBe(CLIENT_KEYS.length);
+  });
+});
+
+describe("quoteDate (from an <input type=\"date\"> value)", () => {
+  it("shows dd-mm-aaaa in Spanish", () => {
+    expect(quoteDate("2026-12-11")).toBe("11-12-2026");
+    expect(quoteDate("2026-03-05", "es")).toBe("05-03-2026");
+  });
+  it("writes the month in words in English, so it can't be read month-first", () => {
+    expect(quoteDate("2026-12-11", "en")).toBe("11 Dec 2026");
+    expect(quoteDate("2026-03-05", "en")).toBe("5 Mar 2026");
+    expect(quoteDate("2028-02-29", "en")).toBe("29 Feb 2028");
+  });
+  it("keeps years below 100 as typed (no 19xx shift), as the date input can hold them while typing", () => {
+    expect(quoteDate("0050-01-31")).toBe("31-01-0050");
+    expect(quoteDate("0002-12-11", "en")).toBe("11 Dec 0002");
+    expect(quoteDate("0099-02-29")).toBe("");
+  });
+  it.each(["", "  ", "11-12-2026", "2026-13-01", "2026-02-30", "2027-02-29", "2026-1-5", "2026-12-11T00:00"])(
+    "returns an empty string for %p", (v) => {
+      expect(quoteDate(v, "es")).toBe("");
+      expect(quoteDate(v, "en")).toBe("");
+    });
 });
 
 describe("ufc (UF always with 2 decimals)", () => {
@@ -193,11 +230,52 @@ describe("quoteMessage", () => {
   });
   it("speaks English when asked", () => {
     const s = setWorkers(toggle(initialQuote(), "rem", true), 2);
-    const msg = quoteMessage(s, EMPTY_CLIENT, "11-12-2026", { locale: "en" });
-    expect(msg).toContain("*Date:* 11-12-2026");
+    const msg = quoteMessage(s, EMPTY_CLIENT, quoteDate("2026-12-11", "en"), { locale: "en" });
+    expect(msg).toContain("*Date:* 11 Dec 2026");
     expect(msg).toContain("• Payroll (× 2 empl.): 0.80 UF / month");
     expect(msg).toContain("• Monthly total: 2.30 UF / month");
     expect(msg).toContain("Minimum term: 6 months.");
+  });
+  it("lists the client's details in FyR's order, each on its own line, after the date", () => {
+    const client: ClientData = {
+      contacto: "Ana Demo", email: "ana@ficticia.demo", celular: "+56 9 0000 0101", ciudad: "Santiago",
+      comuna: "Providencia", direccion: "Av. Ficticia 123", giro: "Servicios demo", razon: "Ficticia Demo SpA",
+      rut: "76.555.444-6",
+    };
+    const msg = quoteMessage(initialQuote(), client, "11-12-2026", { markdown: false });
+    const lines = msg.split("\n");
+    const start = lines.indexOf("Datos del cliente");
+    expect(lines.indexOf("Fecha: 11-12-2026")).toBeLessThan(start);
+    expect(lines.slice(start + 1, start + 10)).toEqual([
+      "• RUT: 76.555.444-6",
+      "• Razón social: Ficticia Demo SpA",
+      "• Giro: Servicios demo",
+      "• Dirección: Av. Ficticia 123",
+      "• Comuna: Providencia",
+      "• Ciudad: Santiago",
+      "• Celular: +56 9 0000 0101",
+      "• Email: ana@ficticia.demo",
+      "• Contacto: Ana Demo",
+    ]);
+    const en = quoteMessage(initialQuote(), client, "11 Dec 2026", { locale: "en", markdown: false }).split("\n");
+    const enStart = en.indexOf("Client details");
+    expect(en.slice(enStart + 1, enStart + 10).map((l) => l.slice(2, l.indexOf(":")))).toEqual([
+      "RUT (tax ID)", "Company name", "Business activity", "Address", "Comuna", "City", "Mobile", "Email", "Contact",
+    ]);
+  });
+  it("skips empty client fields without leaving gaps, and keeps comuna and ciudad apart", () => {
+    const msg = quoteMessage(initialQuote(), { ...EMPTY_CLIENT, ciudad: "Valparaíso", contacto: " ", rut: "77.000.000-9" },
+      "11-12-2026", { markdown: false });
+    const lines = msg.split("\n");
+    const start = lines.indexOf("Datos del cliente");
+    expect(lines.slice(start + 1, start + 4)).toEqual(["• RUT: 77.000.000-9", "• Ciudad: Valparaíso", ""]);
+    expect(msg).not.toContain("Comuna");
+    expect(msg).not.toContain("Contacto");
+  });
+  it("leaves the date line out when there is no date", () => {
+    const msg = quoteMessage(initialQuote(), EMPTY_CLIENT, " ");
+    expect(msg).not.toContain("Fecha");
+    expect(msg.split("\n")[1]).toBe("");
   });
   it("e-mail variant has no bold markers and keeps typed asterisks", () => {
     const msg = quoteMessage(initialQuote(), { ...EMPTY_CLIENT, razon: "A*B SpA" }, "11-12-2026", { markdown: false });

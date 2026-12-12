@@ -66,6 +66,28 @@ COMPANIES = [
     ("Panadería La Espiga Ficticia Ltda", 77_456_789, "Elaboración de pan", "esencial", 25,
      "pedidos@laespiga.demo", "Josefa Araya", 2, "borrador"),
 ]
+# Contact data per company: (address, comuna, city). Street names are fictitious; comunas
+# and cities are public place names. Phones are generated as +56 9 0000 01NN (fictitious).
+CONTACTS = {
+    "Mi Empresa Demo SpA": ("Av. Ficticia 1234, Oficina 56", "Providencia", "Santiago"),
+    "Café Altiplano Ficticio SpA": ("Calle Demo 455, Local 3", "Arica", "Arica"),
+    "Estudio Lumen Demo Ltda": ("Pasaje Ficticio 78", "Ñuñoa", "Santiago"),
+    "Ferretería Los Aromos Ficticia SpA": ("Camino Demo 2050", "Concepción", "Concepción"),
+    "Transportes Austral Demo SpA": ("Ruta Ficticia 5 Sur Km 12", "Puerto Montt",
+                                     "Puerto Montt"),
+    "Clínica Dental Sonrisa Ficticia SpA": ("Av. Demo 880, Piso 4", "Viña del Mar",
+                                            "Viña del Mar"),
+    "Agencia Nómade Demo SpA": ("Calle Ficticia 321, Oficina 1203", "Las Condes",
+                                "Santiago"),
+    "Panadería La Espiga Ficticia Ltda": ("Av. Ficticia 99", "Temuco", "Temuco"),
+}
+
+
+def demo_phone(index: int) -> str:
+    """Obviously fictitious mobile in stored form: +56900000101, +56900000102, ..."""
+    return f"+569{101 + index:08d}"
+
+
 PERIODS = [f"2026-{m:02d}" for m in range(1, 13)]
 F29_PERIOD = "2026-11"
 
@@ -105,9 +127,12 @@ def seed(session: Session) -> None:
     storage = get_storage()
     rng = random.Random(2026)
 
-    for (legal, body, giro, plan, ppm_bp, email, owner, acc_idx, nov_status) in COMPANIES:
+    for index, (legal, body, giro, plan, ppm_bp, email, owner, acc_idx,
+                nov_status) in enumerate(COMPANIES):
+        address, comuna, city = CONTACTS[legal]
         t = Tenant(id=uid(legal), legal_name=legal, rut=rut(body), giro=giro,
-                   regimen="pro_pyme_general", ppm_rate_bp=ppm_bp, plan=plan, is_synthetic=True)
+                   regimen="pro_pyme_general", ppm_rate_bp=ppm_bp, plan=plan, is_synthetic=True,
+                   address=address, comuna=comuna, city=city, phone=demo_phone(index))
         session.add(t)
         u = User(id=uid(email), email=email, full_name=owner, kind="client")
         session.add(u)

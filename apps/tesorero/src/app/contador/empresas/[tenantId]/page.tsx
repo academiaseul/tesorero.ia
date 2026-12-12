@@ -11,6 +11,7 @@ import { F29View } from "@/components/f29-view";
 import { PeriodPicker } from "@/components/period-picker";
 import { ApiError, api } from "@/lib/api";
 import { currentPeriod, getMe } from "@/lib/me";
+import { formatMobile } from "@/lib/phone";
 import type { Doc, F29, Movement, Summary, TenantDetail } from "@/lib/types";
 
 export const metadata = { title: "Revisión de cliente" };
@@ -38,6 +39,8 @@ export default async function Empresa({ params, searchParams }: {
     api<Doc[]>("/documents", { tenantId }),
   ]);
   const pending = docs.filter((d) => d.status === "recibido");
+  // Company data the client gave at sign-up, for the SII paperwork.
+  const address = [tenant.address, tenant.comuna, tenant.city].filter(Boolean).join(", ");
 
   return (
     <>
@@ -48,6 +51,10 @@ export default async function Empresa({ params, searchParams }: {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{tenant.legal_name}</h1>
           <p className="mt-1 text-sm text-ink-muted">{tenant.rut} · {tenant.giro} · PPM {(tenant.ppm_rate_bp / 100).toString().replace(".", ",")} %</p>
+          <p className="mt-0.5 text-sm text-ink-muted">
+            {address ? `Dirección: ${address}` : "Sin dirección registrada"}
+            {tenant.phone ? ` · Celular: ${formatMobile(tenant.phone)}` : ""}
+          </p>
         </div>
         <PeriodPicker current={latest} selected={period} base={`/contador/empresas/${tenantId}`} n={4} />
       </div>

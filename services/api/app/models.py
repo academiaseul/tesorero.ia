@@ -38,6 +38,12 @@ class Tenant(Base):
     plan: Mapped[str] = mapped_column(String(40))
     is_synthetic: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    # Contact data for SII paperwork. Nullable: older tenants may not have it yet.
+    address: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    comuna: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    city: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    # Mobile in stored form "+569XXXXXXXX" (see app.phone).
+    phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
 
 
 class User(Base):

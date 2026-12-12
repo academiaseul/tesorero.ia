@@ -2,6 +2,8 @@ export type User = { id: string; email: string; full_name: string; kind: "client
 export type Tenant = {
   id: string; legal_name: string; rut: string; giro: string; plan: string; regimen: string;
   role: string | null; ppm_rate_bp: number; is_synthetic: boolean;
+  /** Company data FyR uses with the SII. Phone is display-formatted ("+56 9 1234 5678"). */
+  address: string | null; comuna: string | null; city: string | null; phone: string | null;
 };
 export type Me = { user: User; tenants: Tenant[]; demo_mode: boolean; today: string };
 export type TenantDetail = Tenant & { accountant: User | null };
