@@ -29,6 +29,9 @@ export default async function Registro({ searchParams }: { searchParams: Promise
           <p className="mt-2 text-sm text-ink-muted">
             Solo necesitamos los datos básicos de tu empresa. <strong>No pedimos tu clave del SII.</strong>
           </p>
+          <p className="mt-2 text-sm text-ink-muted">
+            ¿Quieres saber cuánto pagarás? <Link href="/cotizador" className="font-medium text-forest-700 underline underline-offset-4">Arma tu cotización</Link>.
+          </p>
           <RegisterForm initialPlan={initial} />
         </div>
       </main>

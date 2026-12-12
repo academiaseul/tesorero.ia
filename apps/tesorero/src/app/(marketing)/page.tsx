@@ -74,7 +74,7 @@ export default function Landing() {
             </div>
             <div className={`font-mono mt-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-white/10 pt-5 text-[11px] uppercase tracking-[0.2em] text-white/45`}>
               <span>F29 · IVA · Honorarios</span>
-              <span>Desde 1,5 UF / mes</span>
+              <Link href="/cotizador" className="underline decoration-white/25 underline-offset-4 transition hover:text-mint-400 hover:decoration-mint-400">Desde 1,5 UF / mes · Cotizar</Link>
               <span>Datos aislados por empresa</span>
               <span>Powered by FyR</span>
             </div>
@@ -177,10 +177,11 @@ export default function Landing() {
         {/* CTA */}
         <section className="mx-auto max-w-6xl px-5 py-20 text-center">
           <h2 className="text-3xl font-semibold tracking-tight">Ordena tu contabilidad este mes.</h2>
-          <p className="mt-3 text-ink-muted">Planes desde 1,5 UF mensuales. Sin contratos de permanencia.</p>
+          <p className="mt-3 text-ink-muted">Planes desde 1,5 UF mensuales, exentos de IVA. Arma tu cotización en un minuto.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/registro" className={buttonClass("primary", "lg")}>Comienza tu contabilidad</Link>
-            <Link href="/planes" className={buttonClass("secondary", "lg")}>Ver planes</Link>
+            <Link href="/cotizador" className={buttonClass("secondary", "lg")}>Cotiza en línea</Link>
+            <Link href="/planes" className={buttonClass("ghost", "lg")}>Ver planes</Link>
           </div>
         </section>
       </main>

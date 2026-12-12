@@ -45,3 +45,7 @@
 /* Typewriter cursor */
 @keyframes tz-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 .tz-cursor { animation: tz-blink 1s steps(1) infinite; }
+
+/* Small emphasis when a total changes */
+@keyframes tz-pop { 0% { transform: scale(0.94); opacity: 0.4; } 100% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tz-cursor { animation: none; } [class*="animate-[tz-pop"] { animation: none !important; } }
