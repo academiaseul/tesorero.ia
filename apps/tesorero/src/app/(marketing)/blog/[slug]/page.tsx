@@ -26,7 +26,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPost((await params).slug);
-  if (!post) return {};
+  if (!post) notFound(); // renders app/not-found.tsx with its own (translated) title
   const locale = await getLocale();
   const c = post.content[locale];
   const path = `/blog/${post.slug}`;

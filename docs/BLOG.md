@@ -99,7 +99,8 @@ team decides to publish it, ideally on its own domain.
   `publishedTime`, `modifiedTime`, `section`, `locale`) and `twitter: summary_large_image` on
   articles. Pages that set `openGraph` repeat `siteName` and `locale`, because Next.js replaces
   the layout's `openGraph` object instead of merging it.
-- **Language**: the locale comes from the `tz_lang` cookie, so both languages share one URL.
+- **Language**: Spanish by default; English comes from the `tz_locale` cookie (reset after an hour
+  without activity), so both languages share one URL.
   Crawlers send no cookie and see Spanish; there are no `hreflang` alternates because there is no
   separate English URL.
 - **Structured data** (article pages): one `<script type="application/ld+json">` with an `@graph`

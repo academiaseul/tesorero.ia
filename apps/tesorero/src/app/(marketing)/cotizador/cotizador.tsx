@@ -85,17 +85,23 @@ export function Cotizador({ locale }: { locale: Locale }) {
     window.history.replaceState(null, "", `${pathname}${query ? `?${query}` : ""}${hash}`);
   }, [query, urlQuery]);
 
-  // Links carry the sender's language (the proxy stores it and drops it from the URL), so the
-  // recipient reads the page in the language the message was written in.
-  const shareParams = [`lang=${locale}`, query].filter(Boolean).join("&");
-  const shareUrl = origin ? `${origin}/cotizador${shareParams ? `?${shareParams}` : ""}` : "";
+  // Links a visitor shares carry their language (the proxy stores it and drops it from the URL), so
+  // the recipient reads the page in the language the message was written in. Links sent to FyR
+  // (WhatsApp and the request e-mail) carry none: FyR works in Spanish, the site's default.
+  const quoteUrl = (lang: Locale | null) => {
+    const params = [lang ? `lang=${lang}` : "", query].filter(Boolean).join("&");
+    return origin ? `${origin}/cotizador${params ? `?${params}` : ""}` : "";
+  };
+  const shareUrl = quoteUrl(locale);
+  const fyrUrl = quoteUrl(null);
 
   const rutError = rutTouched && client.rut.trim() !== "" && !isValidRut(client.rut);
   const who = client.razon.trim() || client.contacto.trim();
-  const link = shareUrl || undefined;
-  const whatsappText = quoteMessage(state, client, date, { locale, link });
+  const linkFor = (to: "fyr" | "contact") => (to === "fyr" ? fyrUrl : shareUrl) || undefined;
+  const whatsappText = quoteMessage(state, client, date, { locale, link: linkFor("fyr") });
   /** mailto with the full quote; falls back to a compact body when the URL would be too long for mail apps. */
   const mailto = (subject: string, to: "fyr" | "contact", addr?: { to?: string; cc?: string }) => {
+    const link = linkFor(to);
     const full = mailtoUrl(subject, quoteMessage(state, client, date, { locale, markdown: false, to, link }), addr);
     return full.length <= MAILTO_MAX ? full
       : mailtoUrl(subject, quoteMessage(state, client, date, { locale, markdown: false, compact: true, to, link }), addr);

@@ -10,8 +10,16 @@ export const LOCALES = ["es", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "es";
 
-/** Cookie that stores the visitor's choice. `?lang=en` on any URL sets it (see proxy.ts). */
-export const LOCALE_COOKIE = "tz_lang";
+/**
+ * Cookie that stores the visitor's choice of English. `?lang=en` on any URL sets it and `?lang=es`
+ * clears it (see proxy.ts). It expires after LOCALE_IDLE_SECONDS without a request, so a new visit
+ * opens in Spanish.
+ */
+export const LOCALE_COOKIE = "tz_locale";
+/** How long a chosen language survives without activity: one hour. */
+export const LOCALE_IDLE_SECONDS = 60 * 60;
+/** Earlier cookie that remembered the choice for a year. The proxy deletes it, so those visitors get Spanish again. */
+export const LEGACY_LOCALE_COOKIE = "tz_lang";
 export const LOCALE_PARAM = "lang";
 /** Request header the proxy sets on the Spanish-only portals (/app, /contador, /admin). */
 export const PORTAL_HEADER = "x-tz-portal";

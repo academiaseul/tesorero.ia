@@ -72,7 +72,9 @@ The address bar always holds the current quote, so the page URL is the shareable
   quantity (`f22`, `bal`, `ctr`, `anx`, `fin`, `ini`, `ver`, `dom`, `giro`). `decodeQuote` clamps quantities to
   1–9999 and re-applies every rule (Previred and DT need Remuneraciones; DT needs 5 workers), so a hand-edited
   link can never produce an impossible quote. Unknown parameters are ignored.
-- `lang` is the sender's language: the proxy stores it in the `tz_lang` cookie and drops it from the URL.
+- `lang` is the sender's language on links the visitor shares (copied link, e-mail to a contact, PDF): the proxy
+  stores English in the `tz_locale` cookie (or clears it for Spanish) and drops it from the URL. Links sent to FyR
+  (WhatsApp and the quote-request e-mail) carry no `lang`, so FyR opens them in Spanish.
 - The component reads the quote from the URL on first render (also after Back/Forward) and then rewrites the URL
   with `history.replaceState` whenever the quote changes. It never writes on mount, before Next.js has patched
   history; doing so would erase the router's state and break Back.
