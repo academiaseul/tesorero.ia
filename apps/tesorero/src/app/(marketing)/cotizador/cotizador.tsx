@@ -535,8 +535,8 @@ function MobileTotal({ t, locale, quote }: { t: CotizadorMessages; locale: Local
         {quote.empty ? (
           <p className="text-sm text-white/80">{t.empty}</p>
         ) : (
-          <div>
-            <p className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">{monthly ? t.mobileMonthly : t.mobileOther}</p>
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">{monthly ? t.mobileMonthly : t.mobileOther}</p>
             <p className="tabular text-lg font-semibold text-mint-400">
               {ufc(monthly ? quote.totalMonthly : quote.totalOther, locale)}
               {monthly && quote.other.length

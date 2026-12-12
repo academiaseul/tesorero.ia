@@ -59,7 +59,7 @@ The share link carries services and quantities only; the e-mail body does includ
 
 Unlike the rest of the prototype, this page shows **real** FyR prices and **real** FyR contact channels (phone,
 WhatsApp, e-mail), so it does not use the generic "Datos ficticios" banner. Its banner says the prices and
-channels are FyR's and that typed data only reaches FyR if the user sends it. Typed values are stripped of
+channels are FyR's and that typed data is not stored and only reaches whoever the user sends it to. Typed values are stripped of
 WhatsApp formatting characters; long e-mails fall back to a compact body that points to the share link
 (or, if there is none, asks the sender to attach the PDF: a mailto: link cannot attach files).
 

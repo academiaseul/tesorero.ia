@@ -5,7 +5,7 @@ export const MESSAGES = {
   es: {
     metaTitle: "Cotizador",
     metaDescription: "Arma tu cotización del Plan Contabilidad Simplificada de FyR: desde 1,50 UF al mes, exento de IVA.",
-    banner: "Precios y canales de contacto reales de FyR · Lo que escribas aquí solo llega a FyR si tú envías el mensaje",
+    banner: "Precios y canales de contacto reales de FyR · Lo que escribas aquí no se guarda: solo lo recibe quien tú elijas al enviar el mensaje",
     eyebrow: "Cotizador en línea · FyR",
     title: "Arma tu plan de contabilidad simplificada.",
     lead: "Marca los servicios que necesitas y ajusta las cantidades. El total se actualiza al instante y lo puedes enviar a FyR o guardar como PDF.",
@@ -100,7 +100,7 @@ export const MESSAGES = {
   en: {
     metaTitle: "Quote builder",
     metaDescription: "Build your quote for FyR's Simplified Accounting Plan: from 1.50 UF a month, VAT-exempt.",
-    banner: "FyR's real prices and contact channels · What you type here only reaches FyR if you send the message",
+    banner: "FyR's real prices and contact channels · What you type here is not stored: only the people you choose receive it when you send the message",
     eyebrow: "Online quote · FyR",
     title: "Build your simplified accounting plan.",
     lead: "Tick the services you need and adjust the quantities. The total updates instantly, and you can send it to FyR or save it as a PDF.",

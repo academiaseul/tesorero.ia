@@ -33,9 +33,12 @@ export function FyrWordmark({ inverted = false, className = "" }: { inverted?: b
 /** Partnership lockup: tesorero.ai × FyR Consultores y Auditores. */
 export function CoBrand({ inverted = false, className = "" }: { inverted?: boolean; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-3 sm:gap-4 ${className}`}>
-      <Logo inverted={inverted} />
-      <span aria-hidden className={`text-lg font-light ${inverted ? "text-white/45" : "text-ink-subtle"}`}>×</span>
+    // Wraps onto two lines on very narrow phones instead of widening the page.
+    <span className={`inline-flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-x-4 ${className}`}>
+      <span className="inline-flex items-center gap-3 sm:gap-4">
+        <Logo inverted={inverted} />
+        <span aria-hidden className={`text-lg font-light ${inverted ? "text-white/45" : "text-ink-subtle"}`}>×</span>
+      </span>
       <FyrWordmark inverted={inverted} className="text-xl" />
     </span>
   );
