@@ -64,7 +64,7 @@ export default async function Resumen({ searchParams }: { searchParams: Promise<
               {f29.status === "borrador"
                 ? "Revisa tus documentos y envía tu cierre para que tu contador lo apruebe."
                 : f29.status === "en_revision" ? "Tu contador está revisando tu declaración."
-                : f29.status === "aprobado" ? "Tu contador aprobó tu F29. Ya puedes declararlo."
+                : f29.status === "aprobado" ? "Tu contador aprobó tu F29 y te indicará cómo y cuándo se declara en el SII."
                 : `Declarado. Folio ${f29.filed_folio}.`}
             </p>
             <Link href="/app/impuestos" className={buttonClass("primary", "md", "mt-5")}>

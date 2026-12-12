@@ -9,6 +9,12 @@ describe("format", () => {
     expect(clp(999)).toBe("$999");
   });
   it("formats UF with decimal comma", () => expect(uf(1.5)).toBe("1,50 UF"));
+  it("formats UF with decimal point in English", () => expect(uf(1.5, "en")).toBe("1.50 UF"));
+  it("labels CLP explicitly in English", () => {
+    expect(clp(1234567, "en")).toBe("CLP 1,234,567");
+    expect(clp(-1234, "en")).toBe("-CLP 1,234");
+    expect(clp(1234567)).toBe("$1.234.567");
+  });
   it("formats dates dd-mm-aaaa", () => expect(date("2026-12-11")).toBe("11-12-2026"));
   it("labels periods in Spanish", () => {
     expect(periodLabel("2026-12")).toBe("Diciembre 2026");

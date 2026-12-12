@@ -3,14 +3,21 @@ const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", 
 const MONTHS_SHORT = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct",
   "Nov", "Dic"];
 
-/** CLP with Chilean thousands separator: $1.234.567 (negatives as -$1.234). */
-export function clp(value: number): string {
-  const abs = Math.abs(Math.round(value)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return `${value < 0 ? "-" : ""}$${abs}`;
+/**
+ * CLP with Chilean thousands separator: $1.234.567 (negatives as -$1.234).
+ * English pages say CLP explicitly so the amount is not read as US dollars: CLP 1,234,567.
+ */
+export function clp(value: number, locale: "es" | "en" = "es"): string {
+  const sep = locale === "en" ? "," : ".";
+  const abs = Math.abs(Math.round(value)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  const sign = value < 0 ? "-" : "";
+  return locale === "en" ? `${sign}CLP ${abs}` : `${sign}$${abs}`;
 }
 
-export function uf(value: number): string {
-  return `${value.toFixed(2).replace(".", ",")} UF`;
+/** UF with 2 decimals: es "1,50 UF", en "1.50 UF". */
+export function uf(value: number, locale: "es" | "en" = "es"): string {
+  const fixed = value.toFixed(2);
+  return `${locale === "en" ? fixed : fixed.replace(".", ",")} UF`;
 }
 
 export function date(iso: string): string {

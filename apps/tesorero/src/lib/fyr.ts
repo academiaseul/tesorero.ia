@@ -1,3 +1,5 @@
+import type { Dict } from "./i18n";
+
 /**
  * FyR Consultores y Auditores — public business contact, as published on FyR's own cotizador
  * and website (shared by FyR for this purpose). Business contact only: never client data.
@@ -15,15 +17,53 @@ export const FYR_CONTACT = {
 
 export const whatsappUrl = (text: string) => `https://wa.me/${FYR_CONTACT.whatsapp}?text=${encodeURIComponent(text)}`;
 
-export const mailtoUrl = (subject: string, body: string) =>
-  `mailto:${FYR_CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+/** Plain address check for a typed recipient: one address, nothing that could add recipients or mailto fields. */
+export const isEmail = (v: string) => /^[^\s@,;?&<>"']+@[^\s@,;?&<>"']+\.[^\s@,;?&<>"']{2,}$/.test(v.trim());
+
+/** mailto link; defaults to FyR. `to`/`cc` must already pass isEmail (they are not encoded). */
+export function mailtoUrl(subject: string, body: string, opts: { to?: string; cc?: string } = {}): string {
+  const to = (opts.to ?? FYR_CONTACT.email).trim();
+  const cc = opts.cc ? `&cc=${opts.cc.trim()}` : "";
+  return `mailto:${to}?subject=${encodeURIComponent(subject)}${cc}&body=${encodeURIComponent(body)}`;
+}
+
+/**
+ * Inbox that receives quote requests sent from the site. Set NEXT_PUBLIC_CONTACT_EMAIL (e.g. info@tesorero.ai)
+ * only once that domain and mailbox exist: until then, or if the value is not one valid address, it is FyR's.
+ * NEXT_PUBLIC_ values are inlined at build time, so change it in Vercel and redeploy.
+ * When the inbox is not FyR's, quote e-mails copy FyR, who delivers the service.
+ */
+export function resolveContactInbox(configured: string | undefined) {
+  const v = (configured ?? "").trim();
+  return isEmail(v) && v.toLowerCase() !== FYR_CONTACT.email
+    ? { email: v, name: "Tesorero.ai", own: true }
+    : { email: FYR_CONTACT.email, name: "FyR", own: false };
+}
+
+export const CONTACT_INBOX = resolveContactInbox(process.env.NEXT_PUBLIC_CONTACT_EMAIL);
+
+/** Conservative limit: some mail handlers (Outlook on Windows) truncate or reject longer mailto URLs. */
+export const MAILTO_MAX = 1800;
+
+export const FYR_SERVICE_KEYS = ["contabilidad", "tributaria", "remuneraciones", "sii", "declaraciones", "fiscalizaciones"] as const;
+export type FyrServiceKey = (typeof FYR_SERVICE_KEYS)[number];
 
 /** FyR services for companies beyond the simplified plan (from FyR's own material). */
-export const FYR_SERVICES = [
-  { key: "contabilidad", title: "Contabilidad externalizada y gestión financiera" },
-  { key: "tributaria", title: "Asesoría y cumplimiento tributario" },
-  { key: "remuneraciones", title: "Gestión de remuneraciones" },
-  { key: "sii", title: "Regularizaciones, desbloqueos y gestiones ante el SII" },
-  { key: "declaraciones", title: "Declaraciones de impuestos y declaraciones juradas" },
-  { key: "fiscalizaciones", title: "Apoyo en fiscalizaciones y reconstrucciones contables" },
-] as const;
+export const FYR_SERVICES: Dict<Record<FyrServiceKey, string>> = {
+  es: {
+    contabilidad: "Contabilidad externalizada y gestión financiera",
+    tributaria: "Asesoría y cumplimiento tributario",
+    remuneraciones: "Gestión de remuneraciones",
+    sii: "Regularizaciones, desbloqueos y gestiones ante el SII",
+    declaraciones: "Declaraciones de impuestos y declaraciones juradas",
+    fiscalizaciones: "Apoyo en fiscalizaciones y reconstrucciones contables",
+  },
+  en: {
+    contabilidad: "Outsourced accounting and financial management",
+    tributaria: "Tax advisory and compliance",
+    remuneraciones: "Payroll management",
+    sii: "Regularizations, unblocking and procedures with the SII (tax authority)",
+    declaraciones: "Tax returns and sworn statements",
+    fiscalizaciones: "Support during tax audits and accounting reconstructions",
+  },
+};

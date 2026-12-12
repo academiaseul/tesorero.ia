@@ -45,7 +45,7 @@ tesorero.ia/
 ├─ apps/
 │  ├─ tesorero/               Next.js: landing, planes, registro, portals
 │  │  └─ src/app/
-│  │     ├─ (marketing)/      /, /planes, /registro
+│  │     ├─ (marketing)/      /, /planes, /cotizador, /registro, /ingresar (ES/EN)
 │  │     ├─ app/              portal cliente: resumen, movimientos, documentos,
 │  │     │                    impuestos, asistente, mi-contador
 │  │     ├─ contador/         portal FyR: cartera, cola de revisión, F29 review

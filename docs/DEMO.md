@@ -3,8 +3,9 @@
 All data is fictitious. Start the stack as described in the README, then open http://localhost:3000.
 
 ## 1. Public site (45 s)
-1. Landing page: point out the value proposition, "Desde 1,5 UF al mes", FyR backing and the trust section ("La IA propone, tu contador decide").
-2. **Planes** shows three plans, all with FyR review included.
+1. Landing page: point out the value proposition, "Plan Esencial desde 1,50 UF al mes, exento de IVA", FyR backing and the trust section ("La IA propone, tu contador decide").
+2. **Planes** shows three plans, all with FyR review included. **Cotizar** opens FyR's quote builder: add Remuneraciones × 12 with Previred and DT to get FyR's own example, 11,10 UF / mes, then try the PDF or WhatsApp buttons.
+   Switch **ES | EN** in the header (or open any page with `?lang=en`) to show the English version of the public site.
 3. **Comenzar** opens the registration form. It validates the RUT check digit and never asks for SII or bank credentials. Optionally register a fictitious company (for example `76.555.444-6`). You land on an empty dashboard with a FyR accountant already assigned.
 
 ## 2. Client: Valentina Rojas, Mi Empresa Demo SpA (2 min)

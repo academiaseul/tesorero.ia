@@ -1,3 +1,8 @@
 @import "tailwindcss";
 @import "@tesorero/ui/styles.css";
 @source "../../../../packages/ui/src";
+
+/* Pages with a fixed bottom bar on small screens: keep focused elements clear of it (WCAG 2.4.11). */
+@media (max-width: 63.999rem) {
+  html:has([data-mobile-total]) { scroll-padding-bottom: 6rem; }
+}

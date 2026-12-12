@@ -1,53 +1,42 @@
 /**
  * FyR "Plan Contabilidad Simplificada" quote engine. Pure and deterministic.
  * Rules and prices: docs/COTIZADOR.md (source: FyR's own cotizador). Amounts are integers in
- * hundredths of UF (150 = 1,5 UF) so sums never pick up floating-point error.
+ * hundredths of UF (150 = 1,50 UF) so sums never pick up floating-point error.
+ * The engine is language-neutral; all visible text lives in SERVICE_TEXT / QUOTE_TEXT.
  */
+import type { Dict, Locale } from "./i18n";
 
-export type Unit = "mensual" | "anual" | "por evento";
+export type Unit = "monthly" | "yearly" | "event";
 
-export type Service = { id: string; name: string; price: number; unit: Unit; note?: string };
+export type ServiceId = "plan" | "rem" | "prev" | "dt" | OtherId;
+export type OtherId = "f22" | "bal" | "ctr" | "anx" | "fin" | "ini" | "ver" | "dom" | "giro";
 
-export const PLAN = { id: "plan", name: "Plan Contabilidad Simplificada", price: 150, unit: "mensual" } as const satisfies Service;
+export type Service<I extends ServiceId = ServiceId> = { id: I; price: number; unit: Unit };
+
+export const PLAN = { id: "plan", price: 150, unit: "monthly" } as const satisfies Service<"plan">;
 
 export const MONTHLY = [
-  { id: "rem", name: "Remuneraciones", price: 40, unit: "mensual" },
-  { id: "prev", name: "Previred", price: 30, unit: "mensual" },
-  { id: "dt", name: "Registro electrónico laboral (DT)", price: 10, unit: "mensual", note: "Aplica para empresas con 5 trabajadores o más." },
-] as const satisfies readonly Service[];
+  { id: "rem", price: 40, unit: "monthly" },
+  { id: "prev", price: 30, unit: "monthly" },
+  { id: "dt", price: 10, unit: "monthly" },
+] as const satisfies readonly Service<"rem" | "prev" | "dt">[];
 
 export const OTHER = [
-  { id: "f22", name: "F22 + DDJJ empresa", price: 600, unit: "anual" },
-  { id: "bal", name: "Balance anual", price: 600, unit: "anual" },
-  { id: "ctr", name: "Contrato de trabajo", price: 50, unit: "por evento" },
-  { id: "anx", name: "Anexo de contrato", price: 50, unit: "por evento" },
-  { id: "fin", name: "Finiquito", price: 200, unit: "por evento" },
-  { id: "ini", name: "Inicio de actividades", price: 200, unit: "por evento" },
-  { id: "ver", name: "Verificación de actividad", price: 200, unit: "por evento" },
-  { id: "dom", name: "Cambio de domicilio tributario", price: 200, unit: "por evento" },
-  { id: "giro", name: "Modificación o ampliación de giro", price: 200, unit: "por evento" },
-] as const satisfies readonly Service[];
-
-export type OtherId = (typeof OTHER)[number]["id"];
+  { id: "f22", price: 600, unit: "yearly" },
+  { id: "bal", price: 600, unit: "yearly" },
+  { id: "ctr", price: 50, unit: "event" },
+  { id: "anx", price: 50, unit: "event" },
+  { id: "fin", price: 200, unit: "event" },
+  { id: "ini", price: 200, unit: "event" },
+  { id: "ver", price: 200, unit: "event" },
+  { id: "dom", price: 200, unit: "event" },
+  { id: "giro", price: 200, unit: "event" },
+] as const satisfies readonly Service<OtherId>[];
 
 export const MIN_WORKERS_DT = 5;
 export const QTY_MAX = 9999;
 export const MIN_CONTRACT_MONTHS = 6;
-
-export const PLAN_INCLUDES = [
-  "Asesoría contable y tributaria permanente, con atención de consultas.",
-  "Preparación y declaración mensual de IVA (Formulario 29).",
-  "Recordatorio y seguimiento de vencimientos y pagos de obligaciones tributarias.",
-  "Registro y actualización del Registro de Compras y Ventas.",
-  "Registro y control de boletas de honorarios.",
-  "Descarga y disponibilidad de certificados y formularios tributarios.",
-] as const;
-
-export const PLAN_REQUIREMENTS = [
-  "Contabilidad simplificada",
-  "Venta anual hasta UF 1.300",
-  `Contratación mínima ${MIN_CONTRACT_MONTHS} meses`,
-] as const;
+export const MAX_ANNUAL_SALES_UF = 1300;
 
 export type QuoteState = {
   plan: boolean;
@@ -73,12 +62,15 @@ export function toQty(value: unknown): number {
 }
 
 export const canPrevired = (s: QuoteState) => s.rem;
-export const canDT = (s: QuoteState) => s.rem && s.workers >= MIN_WORKERS_DT;
+export const canDT = (s: QuoteState) => s.rem && toQty(s.workers) >= MIN_WORKERS_DT;
+/** DT was chosen but is suspended because there are fewer than 5 workers (kept, not charged). */
+export const dtSuspended = (s: QuoteState) => s.rem && s.dt && !canDT(s);
 
 /** Apply a checkbox change, enforcing the dependency rules. */
-export function toggle(s: QuoteState, id: "plan" | "rem" | "prev" | "dt" | OtherId, on: boolean): QuoteState {
-  if (id === "prev" && !canPrevired(s)) return s;
-  if (id === "dt" && !canDT(s)) return s;
+export function toggle(s: QuoteState, id: ServiceId, on: boolean): QuoteState {
+  // Turning these on needs their conditions; turning them off is always allowed (e.g. a suspended DT).
+  if (id === "prev" && on && !canPrevired(s)) return s;
+  if (id === "dt" && on && !canDT(s)) return s;
   if (id === "plan" || id === "prev" || id === "dt") return { ...s, [id]: on };
   if (id === "rem") return on ? { ...s, rem: true } : { ...s, rem: false, prev: false, dt: false };
   return { ...s, other: { ...s.other, [id]: { ...s.other[id], on } } };
@@ -92,7 +84,7 @@ export function setOtherQty(s: QuoteState, id: OtherId, value: unknown): QuoteSt
   return { ...s, other: { ...s.other, [id]: { ...s.other[id], qty: toQty(value) } } };
 }
 
-export type QuoteLine = { id: string; name: string; unit: Unit; qty: number | null; amount: number };
+export type QuoteLine = { id: ServiceId; unit: Unit; qty: number; perWorker: boolean; amount: number };
 
 export type Quote = {
   monthly: QuoteLine[];
@@ -100,20 +92,21 @@ export type Quote = {
   totalMonthly: number;
   totalOther: number;
   minContract: boolean;
+  empty: boolean;
 };
 
 export function calculate(s: QuoteState): Quote {
   const monthly: QuoteLine[] = [];
   const w = toQty(s.workers);
   const [rem, prev, dt] = MONTHLY;
-  if (s.plan) monthly.push({ id: PLAN.id, name: PLAN.name, unit: PLAN.unit, qty: null, amount: PLAN.price });
-  if (s.rem) monthly.push({ id: rem.id, name: rem.name, unit: rem.unit, qty: w, amount: rem.price * w });
-  if (s.rem && s.prev) monthly.push({ id: prev.id, name: prev.name, unit: prev.unit, qty: w, amount: prev.price * w });
-  if (s.rem && s.dt && w >= MIN_WORKERS_DT) monthly.push({ id: dt.id, name: dt.name, unit: dt.unit, qty: w, amount: dt.price * w });
+  if (s.plan) monthly.push({ id: PLAN.id, unit: PLAN.unit, qty: 1, perWorker: false, amount: PLAN.price });
+  if (s.rem) monthly.push({ id: rem.id, unit: rem.unit, qty: w, perWorker: true, amount: rem.price * w });
+  if (s.rem && s.prev) monthly.push({ id: prev.id, unit: prev.unit, qty: w, perWorker: true, amount: prev.price * w });
+  if (s.rem && s.dt && w >= MIN_WORKERS_DT) monthly.push({ id: dt.id, unit: dt.unit, qty: w, perWorker: true, amount: dt.price * w });
 
   const other: QuoteLine[] = OTHER.filter((o) => s.other[o.id]?.on).map((o) => {
     const q = toQty(s.other[o.id].qty);
-    return { id: o.id, name: o.name, unit: o.unit, qty: q, amount: o.price * q };
+    return { id: o.id, unit: o.unit, qty: q, perWorker: false, amount: o.price * q };
   });
 
   return {
@@ -122,18 +115,188 @@ export function calculate(s: QuoteState): Quote {
     totalMonthly: monthly.reduce((a, l) => a + l.amount, 0),
     totalOther: other.reduce((a, l) => a + l.amount, 0),
     minContract: s.plan,
+    empty: monthly.length === 0 && other.length === 0,
   };
 }
 
-/** Hundredths of UF → "1,5 UF", "11,1 UF", "1.234,05 UF" (es-CL: dot thousands, comma decimals, no trailing zero). */
-export function ufc(cents: number): string {
+/** One display rule everywhere: per-worker lines always show the count; others only when above 1. */
+export const showQty = (l: QuoteLine) => l.perWorker || l.qty > 1;
+
+/* ------------------------------------------------------------ share link */
+
+/**
+ * Query string for a shareable quote, e.g. `rem=12&prev=1&dt=1&fin=3`. Services and quantities only:
+ * client data never goes into a URL. The default quote (plan only) encodes to "".
+ */
+export function encodeQuote(s: QuoteState): string {
+  const p = new URLSearchParams();
+  if (!s.plan) p.set("plan", "0");
+  if (s.rem) {
+    p.set("rem", String(toQty(s.workers)));
+    if (s.prev) p.set("prev", "1");
+    if (s.dt) p.set("dt", "1");
+  }
+  for (const o of OTHER) {
+    const item = s.other[o.id];
+    if (item?.on) p.set(o.id, String(toQty(item.qty)));
+  }
+  return p.toString();
+}
+
+type ParamSource = URLSearchParams | Record<string, string | string[] | undefined>;
+
+/** Inverse of encodeQuote. Unknown keys are ignored; bad values fall back to defaults; rules still apply. */
+export function decodeQuote(params: ParamSource): QuoteState {
+  const get = (k: string): string | null => {
+    if (params instanceof URLSearchParams) return params.get(k);
+    const v = params[k];
+    return Array.isArray(v) ? (v[0] ?? null) : (v ?? null);
+  };
+  let s = initialQuote();
+  if (get("plan") === "0") s = toggle(s, "plan", false);
+  const rem = get("rem");
+  if (rem !== null) {
+    s = setWorkers(toggle(s, "rem", true), rem);
+    if (get("prev") === "1") s = toggle(s, "prev", true);
+    // Kept even below 5 workers (shown as suspended, not charged), exactly like the in-page choice.
+    if (get("dt") === "1") s = { ...s, dt: true };
+  }
+  for (const o of OTHER) {
+    const v = get(o.id);
+    if (v !== null) s = setOtherQty(toggle(s, o.id, true), o.id, v);
+  }
+  return s;
+}
+
+/**
+ * Hundredths of UF → always 2 decimals (CLAUDE.md): es "1,50 UF", "1.234,05 UF"; en "1.50 UF", "1,234.05 UF".
+ */
+export function ufc(cents: number, locale: Locale = "es"): string {
   const c = Math.round(cents);
   const int = Math.floor(c / 100);
-  const dec = c % 100;
-  let out = String(int).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  if (dec) out += "," + String(dec).padStart(2, "0").replace(/0$/, "");
-  return `${out} UF`;
+  const dec = String(c % 100).padStart(2, "0");
+  const [thousands, decimal] = locale === "en" ? [",", "."] : [".", ","];
+  return `${String(int).replace(/\B(?=(\d{3})+(?!\d))/g, thousands)}${decimal}${dec} UF`;
 }
+
+/* ------------------------------------------------------------------ text */
+
+export const SERVICE_TEXT: Dict<Record<ServiceId, { name: string; note: string }>> = {
+  es: {
+    plan: { name: "Plan Contabilidad Simplificada", note: "Tu contabilidad e IVA mensual con FyR." },
+    rem: { name: "Remuneraciones", note: "Cálculo mensual de sueldos y liquidaciones de tus trabajadores." },
+    prev: { name: "Previred", note: "Declaración y pago mensual de las cotizaciones previsionales (AFP, salud, cesantía)." },
+    dt: { name: "Registro electrónico laboral (DT)", note: "Registro de contratos y documentos laborales ante la Dirección del Trabajo. Aplica desde 5 trabajadores." },
+    f22: { name: "F22 + DDJJ empresa", note: "Declaración anual de renta (Formulario 22) y declaraciones juradas al SII." },
+    bal: { name: "Balance anual", note: "Estados financieros del año: balance y estado de resultados." },
+    ctr: { name: "Contrato de trabajo", note: "Redacción de un contrato para un trabajador." },
+    anx: { name: "Anexo de contrato", note: "Cambio a un contrato vigente: sueldo, jornada o funciones." },
+    fin: { name: "Finiquito", note: "Cálculo y documento de término de una relación laboral." },
+    ini: { name: "Inicio de actividades", note: "Trámite ante el SII para empezar a operar y emitir documentos." },
+    ver: { name: "Verificación de actividad", note: "Trámite ante el SII que confirma tu domicilio para poder emitir facturas." },
+    dom: { name: "Cambio de domicilio tributario", note: "Aviso al SII de tu nueva dirección comercial." },
+    giro: { name: "Modificación o ampliación de giro", note: "Cambio o ampliación de las actividades registradas en el SII." },
+  },
+  en: {
+    plan: { name: "Simplified Accounting Plan", note: "Your bookkeeping and monthly VAT with FyR." },
+    rem: { name: "Payroll", note: "Monthly salary calculation and payslips for your employees." },
+    prev: { name: "Previred", note: "Monthly filing and payment of social security contributions (pension, health, unemployment insurance)." },
+    dt: { name: "Electronic labor registry (DT)", note: "Filing of employment contracts and labor documents with the Labor Directorate (DT). Applies from 5 employees." },
+    f22: { name: "F22 + company sworn statements", note: "Annual income tax return (Form 22) and sworn statements (DDJJ) to the SII." },
+    bal: { name: "Annual balance sheet", note: "Year-end financial statements: balance sheet and income statement." },
+    ctr: { name: "Employment contract", note: "Drafting one employee's contract." },
+    anx: { name: "Contract amendment", note: "A change to an existing contract: salary, hours or duties." },
+    fin: { name: "Severance settlement (finiquito)", note: "Calculation and paperwork to end an employment relationship." },
+    ini: { name: "Business registration (inicio de actividades)", note: "SII procedure to start operating and issuing tax documents." },
+    ver: { name: "Activity verification", note: "SII procedure that confirms your business address so you can issue invoices." },
+    dom: { name: "Tax address change", note: "Notifying the SII of your new business address." },
+    giro: { name: "Change or extension of business activity", note: "Changing or adding the business activities registered with the SII." },
+  },
+};
+
+export const UNIT_TEXT: Dict<Record<Unit, string>> = {
+  es: { monthly: "mensual", yearly: "anual", event: "por evento" },
+  en: { monthly: "monthly", yearly: "yearly", event: "per event" },
+};
+
+export const PLAN_INCLUDES: Dict<readonly string[]> = {
+  es: [
+    "Asesoría contable y tributaria permanente, con atención de consultas.",
+    "Preparación y declaración mensual de IVA (Formulario 29), a cargo de FyR.",
+    "Recordatorio y seguimiento de vencimientos y pagos de obligaciones tributarias.",
+    "Registro y actualización del Registro de Compras y Ventas.",
+    "Registro y control de boletas de honorarios.",
+    "Descarga y disponibilidad de certificados y formularios tributarios.",
+  ],
+  en: [
+    "Ongoing accounting and tax advice, with your questions answered.",
+    "Monthly VAT (IVA) return (Form 29) prepared and filed by FyR.",
+    "Reminders and follow-up of tax deadlines and payments.",
+    "Keeping your Purchase and Sales Register (RCV) up to date.",
+    "Recording and control of fee receipts (boletas de honorarios).",
+    "Tax certificates and forms downloaded and available to you.",
+  ],
+};
+
+export const PLAN_REQUIREMENTS: Dict<readonly { label: string; hint: string }[]> = {
+  es: [
+    { label: "Contabilidad simplificada", hint: "Régimen para negocios pequeños que no llevan contabilidad completa. Si no sabes cuál tienes, FyR lo revisa contigo." },
+    { label: `Venta anual hasta UF ${MAX_ANNUAL_SALES_UF.toLocaleString("es-CL")}`, hint: "Suma de tus ventas de los últimos 12 meses, medida en UF." },
+    { label: `Contratación mínima ${MIN_CONTRACT_MONTHS} meses`, hint: "El plan se contrata por al menos seis meses." },
+  ],
+  en: [
+    { label: "Simplified accounting regime", hint: "For small businesses that don't keep full accounting. Not sure which one you have? FyR checks it with you." },
+    { label: `Annual sales up to UF ${MAX_ANNUAL_SALES_UF.toLocaleString("en-US")}`, hint: "Your sales over the last 12 months, measured in UF." },
+    { label: `${MIN_CONTRACT_MONTHS}-month minimum term`, hint: "The plan is contracted for at least six months." },
+  ],
+};
+
+type QuoteText = {
+  titlePlan: string; titleGeneric: string; date: string; client: string; workers: string;
+  services: string; monthly: string; other: string; none: string; totals: string;
+  totalMonthly: string; totalOther: string; perMonth: string; onceNote: string; workersShort: string;
+  ufNote: string; minContract: string; closing: string; closingContact: string; link: string; pdfAttached: string;
+  fields: Record<keyof ClientData | "location", string>;
+};
+
+export const QUOTE_TEXT: Dict<QuoteText> = {
+  es: {
+    titlePlan: "Cotización Plan Contabilidad Simplificada · FyR Consultores y Auditores",
+    titleGeneric: "Cotización de servicios · FyR Consultores y Auditores",
+    date: "Fecha:", client: "Datos del cliente", workers: "Cantidad de trabajadores",
+    services: "Servicios cotizados", monthly: "Mensuales:", other: "Anuales o por evento:",
+    none: "Aún no hay servicios seleccionados.", totals: "Totales (exentos de IVA)",
+    totalMonthly: "Total mensual", totalOther: "Total otros servicios", perMonth: "/ mes",
+    onceNote: "se cobran una vez, al prestarse", workersShort: "trab.",
+    ufNote: "Valores en UF a la fecha de facturación.", minContract: `Contratación mínima: ${MIN_CONTRACT_MONTHS} meses.`,
+    closing: "Hola, revisé esta cotización en Tesorero.ai y me interesa contratar o tengo dudas para comenzar. ¿Cuándo podríamos coordinar?",
+    closingContact: "Te comparto esta cotización de FyR Consultores y Auditores, preparada en Tesorero.ai.",
+    link: "Ver o ajustar esta cotización:",
+    pdfAttached: "El detalle completo va en el PDF adjunto.",
+    fields: {
+      contacto: "Contacto", razon: "Razón social", rut: "RUT", giro: "Giro", celular: "Celular", email: "Email",
+      direccion: "Dirección", comuna: "Comuna", ciudad: "Ciudad", location: "Ubicación",
+    },
+  },
+  en: {
+    titlePlan: "Quote · Simplified Accounting Plan · FyR Consultores y Auditores",
+    titleGeneric: "Services quote · FyR Consultores y Auditores",
+    date: "Date:", client: "Client details", workers: "Number of employees",
+    services: "Quoted services", monthly: "Monthly:", other: "Yearly or per event:",
+    none: "No services selected yet.", totals: "Totals (VAT-exempt)",
+    totalMonthly: "Monthly total", totalOther: "Other services total", perMonth: "/ month",
+    onceNote: "charged once, when delivered", workersShort: "empl.",
+    ufNote: "Amounts in UF at the billing date.", minContract: `Minimum term: ${MIN_CONTRACT_MONTHS} months.`,
+    closing: "Hi, I reviewed this quote on Tesorero.ai and I'd like to sign up or have a few questions first. When could we talk?",
+    closingContact: "Here is a quote from FyR Consultores y Auditores, prepared on Tesorero.ai.",
+    link: "View or adjust this quote:",
+    pdfAttached: "The full breakdown is in the attached PDF.",
+    fields: {
+      contacto: "Contact", razon: "Company name", rut: "RUT (tax ID)", giro: "Business activity", celular: "Mobile",
+      email: "Email", direccion: "Address", comuna: "Comuna", ciudad: "City", location: "Location",
+    },
+  },
+};
 
 export type ClientData = {
   rut: string; razon: string; giro: string; direccion: string; comuna: string;
@@ -144,47 +307,70 @@ export const EMPTY_CLIENT: ClientData = {
   rut: "", razon: "", giro: "", direccion: "", comuna: "", ciudad: "", celular: "", email: "", contacto: "",
 };
 
+export const quoteTitle = (s: QuoteState, locale: Locale) => (s.plan ? QUOTE_TEXT[locale].titlePlan : QUOTE_TEXT[locale].titleGeneric);
+
+/** Strip characters WhatsApp treats as formatting so typed values can't restyle the message. */
+const clean = (v: string, markdown: boolean) => {
+  const t = v.replace(/\s+/g, " ").trim();
+  return markdown ? t.replace(/[*_~`]/g, "") : t;
+};
+
 /**
- * Plain-text quote for WhatsApp (with *bold* markers) or e-mail (markers stripped).
- * `date` is dd-mm-aaaa. Only fields the user filled in are included.
+ * Plain-text quote for WhatsApp (`markdown`, with *bold* markers) or e-mail (plain).
+ * `compact` keeps only header, client and totals (for mailto length limits).
+ * `to`: "fyr" (default) closes with a request to FyR; "contact" closes as a quote shared with someone else.
+ * `link`: shareable URL of this quote, added at the end. Only fields the user filled in are included.
  */
-export function quoteMessage(s: QuoteState, client: ClientData, date: string, opts: { markdown?: boolean } = {}): string {
+export function quoteMessage(
+  s: QuoteState, client: ClientData, date: string,
+  opts: { locale?: Locale; markdown?: boolean; compact?: boolean; to?: "fyr" | "contact"; link?: string } = {},
+): string {
+  const locale = opts.locale ?? "es";
   const md = opts.markdown ?? true;
+  const T = QUOTE_TEXT[locale];
+  const names = SERVICE_TEXT[locale];
   const b = (t: string) => (md ? `*${t}*` : t);
   const q = calculate(s);
-  const c = Object.fromEntries(Object.entries(client).map(([k, v]) => [k, v.replace(/\s+/g, " ").trim()])) as ClientData;
-  const lines: string[] = [b("Cotización Plan Contabilidad Simplificada · FyR Consultores y Auditores"), `${b("Fecha:")} ${date}`, ""];
+  const c = Object.fromEntries(Object.entries(client).map(([k, v]) => [k, clean(v, md)])) as ClientData;
+  const lines: string[] = [b(quoteTitle(s, locale)), `${b(T.date)} ${date}`, ""];
 
   const data: [string, string][] = [
-    ["Contacto", c.contacto], ["Razón social", c.razon], ["RUT", c.rut], ["Giro", c.giro],
-    ["Celular", c.celular], ["Email", c.email], ["Dirección", c.direccion],
-    ["Ubicación", [c.comuna, c.ciudad].filter(Boolean).join(", ")],
+    [T.fields.contacto, c.contacto], [T.fields.razon, c.razon], [T.fields.rut, c.rut], [T.fields.giro, c.giro],
+    [T.fields.celular, c.celular], [T.fields.email, c.email], [T.fields.direccion, c.direccion],
+    [T.fields.location, [c.comuna, c.ciudad].filter(Boolean).join(", ")],
   ];
   const filled = data.filter(([, v]) => v);
   if (filled.length || s.rem) {
-    lines.push(b("Datos del cliente"));
+    lines.push(b(T.client));
     filled.forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
-    if (s.rem) lines.push(`• Cantidad de trabajadores: ${toQty(s.workers)}`);
+    if (s.rem) lines.push(`• ${T.workers}: ${toQty(s.workers)}`);
     lines.push("");
   }
 
-  lines.push(b("Servicios cotizados"));
-  if (q.monthly.length) {
-    lines.push("Mensuales:");
-    q.monthly.forEach((l) => lines.push(`• ${l.name}${l.qty ? ` (× ${l.qty} trab.)` : ""}: ${ufc(l.amount)} / mes`));
+  if (!opts.compact) {
+    lines.push(b(T.services));
+    if (q.monthly.length) {
+      lines.push(T.monthly);
+      q.monthly.forEach((l) => lines.push(
+        `• ${names[l.id].name}${showQty(l) ? ` (× ${l.qty}${l.perWorker ? ` ${T.workersShort}` : ""})` : ""}: ${ufc(l.amount, locale)} ${T.perMonth}`));
+    }
+    if (q.other.length) {
+      lines.push(T.other);
+      q.other.forEach((l) => lines.push(
+        `• ${names[l.id].name}${showQty(l) ? ` (× ${l.qty})` : ""}: ${ufc(l.amount, locale)} (${UNIT_TEXT[locale][l.unit]})`));
+    }
+    if (q.empty) lines.push(`• ${T.none}`);
+    lines.push("");
   }
-  if (q.other.length) {
-    lines.push("Anuales o por evento:");
-    q.other.forEach((l) => lines.push(`• ${l.name}${l.qty && l.qty > 1 ? ` (× ${l.qty})` : ""}: ${ufc(l.amount)} (${l.unit})`));
-  }
-  if (!q.monthly.length && !q.other.length) lines.push("• Aún no hay servicios seleccionados.");
-  lines.push("");
 
-  lines.push(b("Totales (exentos de IVA)"));
-  if (q.monthly.length) lines.push(`• Total mensual: ${ufc(q.totalMonthly)} / mes`);
-  if (q.other.length) lines.push(`• Total otros servicios: ${ufc(q.totalOther)}, se cobran una vez al prestarse`);
-  lines.push(`Valores en UF a la fecha de facturación.${q.minContract ? ` Contratación mínima: ${MIN_CONTRACT_MONTHS} meses.` : ""}`);
+  lines.push(b(T.totals));
+  if (q.monthly.length) lines.push(`• ${T.totalMonthly}: ${ufc(q.totalMonthly, locale)} ${T.perMonth}`);
+  if (q.other.length) lines.push(`• ${T.totalOther}: ${ufc(q.totalOther, locale)}, ${T.onceNote}`);
+  if (q.empty) lines.push(`• ${T.none}`);
+  lines.push(`${T.ufNote}${q.minContract ? ` ${T.minContract}` : ""}`);
+  if (opts.compact) lines.push(T.pdfAttached);
   lines.push("");
-  lines.push("Hola, revisé esta cotización en Tesorero.ai y me interesa contratar o tengo dudas para comenzar. ¿Cuándo podríamos coordinar?");
+  lines.push(opts.to === "contact" ? T.closingContact : T.closing);
+  if (opts.link) lines.push(`${T.link} ${opts.link}`);
   return lines.join("\n");
 }

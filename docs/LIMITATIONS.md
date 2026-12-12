@@ -36,4 +36,7 @@ This is a **demonstration prototype with synthetic data**. Do not use it with re
 - **Lighthouse accessibility was not measured.** Pages use semantic landmarks, labels, focus styles, `aria-live` regions, a skip link and reduced-motion support, but no automated a11y audit ran. The layout was checked by hand at 375 px and desktop widths.
 - The demo calendar is pinned to `DEMO_TODAY=2026-12-11`, so the synthetic story stays stable. Audit timestamps use the real clock.
 - The FyR website is only a structural placeholder. Its content and brand usage need FyR approval (Sprint 1).
-- Plan prices other than "desde 1,5 UF" are placeholders.
+- Plan prices other than Esencial (1,50 UF, FyR's "Plan Contabilidad Simplificada") are placeholders, and their IVA treatment is not defined yet.
+- **The cotizador (`/cotizador`) uses FyR's real prices and real contact channels.** Its add-on services (remuneraciones, Previred, DT, F22, finiquitos, trámites SII…) are FyR services sold outside the platform: they are priced in the cotizador but not modeled by the accounting engine, and choosing them does not change the account created in `/registro`.
+- **The site has no inbox of its own yet.** Quote e-mails go to FyR until `NEXT_PUBLIC_CONTACT_EMAIL` is set (planned: info@tesorero.ai, after the domain is bought). Sending is always done from the visitor's own mail app; Tesorero.ai sends and stores nothing.
+- **English is available for the public site only** (`?lang=en` or the ES | EN switch; stored in the `tz_lang` cookie). The portals (`/app`, `/contador`, `/admin`), API error messages and AI-assistant replies are Spanish-only for now.

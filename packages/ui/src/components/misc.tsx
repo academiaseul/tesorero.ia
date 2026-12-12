@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import { cn } from "../cn";
 
-export function DemoBanner({ className }: { className?: string }) {
+export function DemoBanner({ className, locale = "es" }: { className?: string; locale?: "es" | "en" }) {
   return (
     <div role="note" className={cn("bg-forest-950 px-4 py-1.5 text-center text-xs text-mint-300", className)}>
-      Prototipo · <strong className="font-semibold text-mint-400">Datos ficticios</strong> · Nunca ingreses claves del SII ni datos bancarios reales
+      {locale === "en" ? (
+        <>Prototype · <strong className="font-semibold text-mint-400">Fictitious data</strong> · Never enter real SII (tax authority) passwords or bank details</>
+      ) : (
+        <>Prototipo · <strong className="font-semibold text-mint-400">Datos ficticios</strong> · Nunca ingreses claves del SII ni datos bancarios reales</>
+      )}
     </div>
   );
 }

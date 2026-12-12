@@ -1,57 +1,89 @@
 import Link from "next/link";
-import { Logo, buttonClass } from "@tesorero/ui";
+import { Logo, LogoMark, buttonClass } from "@tesorero/ui";
+import { LangSwitch } from "@/components/lang-switch";
+import { CONTACT_INBOX } from "@/lib/fyr";
+import type { Dict } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 
-export function MarketingHeader({ dark = false, overlay = false }: { dark?: boolean; overlay?: boolean }) {
+const T = {
+  es: {
+    home: "Tesorero.ai, inicio", nav: "Principal",
+    security: "Seguridad", plans: "Planes", quote: "Cotizar", login: "Ingresar", start: "Comenzar",
+    blurb: "Contabilidad simplificada para pymes e independientes en Chile, con el respaldo profesional de FyR Consultores y Auditores.",
+    product: "Producto", quoteFull: "Cotizador FyR", signup: "Crear cuenta", contact: "Contacto",
+    trust: "Confianza",
+    trustItems: ["Nada se declara sin tu contador", "Datos aislados por empresa", "Privacidad desde el diseño; adecuación a la Ley 21.719 en curso"],
+    bottom: "Prototipo con datos ficticios · © 2026 Tesorero.ai",
+  },
+  en: {
+    home: "Tesorero.ai, home", nav: "Main",
+    security: "Security", plans: "Plans", quote: "Get a quote", login: "Log in", start: "Get started",
+    blurb: "Simplified accounting for small businesses and freelancers in Chile, backed by the professional team at FyR Consultores y Auditores.",
+    product: "Product", quoteFull: "FyR quote builder", signup: "Create account", contact: "Contact",
+    trust: "Trust",
+    trustItems: ["Nothing is filed without your accountant", "Each company's data kept separate", "Privacy by design; Ley 21.719 (Chile's data protection law) compliance in progress"],
+    bottom: "Prototype with fictitious data · © 2026 Tesorero.ai",
+  },
+} satisfies Dict<unknown>;
+
+export async function MarketingHeader({ dark = false, overlay = false }: { dark?: boolean; overlay?: boolean }) {
+  const locale = await getLocale();
+  const t = T[locale];
   const link = dark
-    ? "rounded-lg px-2.5 py-2 text-forest-100 hover:text-white sm:px-3"
-    : "rounded-lg px-2.5 py-2 text-ink-muted hover:text-forest-900 sm:px-3";
+    ? "whitespace-nowrap rounded-lg px-1.5 py-2 text-forest-100 hover:text-white sm:px-2 lg:px-3"
+    : "whitespace-nowrap rounded-lg px-1.5 py-2 text-ink-muted hover:text-forest-900 sm:px-2 lg:px-3";
   return (
     <header className={overlay ? "absolute inset-x-0 top-0 z-20" : dark ? "bg-forest-900" : "border-b border-line bg-white"}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Link href="/" aria-label="Tesorero.ai, inicio"><Logo inverted={dark} /></Link>
-        <nav className="flex items-center gap-0.5 text-sm sm:gap-2" aria-label="Principal">
-          <Link href="/#seguridad" className={`hidden md:inline ${link}`}>Seguridad</Link>
-          <Link href="/planes" className={`hidden sm:inline ${link}`}>Planes</Link>
-          <Link href="/cotizador" className={link}>Cotizar</Link>
-          <Link href="/ingresar" className={link}>Ingresar</Link>
-          <Link href="/registro" className={buttonClass("primary", "sm", "ml-1 hidden sm:inline-flex")}>Comenzar</Link>
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-5">
+        <Link href="/" aria-label={t.home} className="shrink-0">
+          <span className="md:hidden"><LogoMark inverted={dark} /></span>
+          <span className="hidden md:inline"><Logo inverted={dark} /></span>
+        </Link>
+        <nav className="flex items-center gap-0 text-sm lg:gap-1.5" aria-label={t.nav}>
+          <Link href="/#seguridad" className={`hidden lg:inline ${link}`}>{t.security}</Link>
+          <Link href="/planes" className={link}>{t.plans}</Link>
+          <Link href="/cotizador" className={link}>{t.quote}</Link>
+          <Link href="/ingresar" className={link}>{t.login}</Link>
+          <span className="ml-1 hidden md:inline-flex"><Link href="/registro" className={buttonClass("primary", "sm", "whitespace-nowrap")}>{t.start}</Link></span>
+          <span className="ml-1 lg:ml-2"><LangSwitch locale={locale} dark={dark} /></span>
         </nav>
       </div>
     </header>
   );
 }
 
-export function MarketingFooter() {
+export async function MarketingFooter({ className = "" }: { className?: string }) {
+  const t = T[await getLocale()];
   return (
-    <footer className="bg-forest-950 text-forest-100">
+    <footer className={`bg-forest-950 text-forest-100 ${className}`}>
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <Logo inverted />
-          <p className="mt-4 max-w-sm text-sm text-forest-100/80">
-            Contabilidad simplificada para pymes e independientes en Chile, con el respaldo profesional de FyR Consultores y Auditores.
-          </p>
+          <p className="mt-4 max-w-sm text-sm text-forest-100/80">{t.blurb}</p>
+          {/* Shown once the site has its own inbox (NEXT_PUBLIC_CONTACT_EMAIL, e.g. info@tesorero.ai). */}
+          {CONTACT_INBOX.own ? (
+            <p className="mt-3 text-sm text-forest-100/80">
+              {t.contact}: <a href={`mailto:${CONTACT_INBOX.email}`} className="text-white underline underline-offset-4 hover:text-mint-300">{CONTACT_INBOX.email}</a>
+            </p>
+          ) : null}
         </div>
         <div className="text-sm">
-          <p className="font-semibold text-white">Producto</p>
+          <p className="font-semibold text-white">{t.product}</p>
           <ul className="mt-3 space-y-2 text-forest-100/80">
-            <li><Link href="/planes" className="hover:text-white">Planes</Link></li>
-            <li><Link href="/cotizador" className="hover:text-white">Cotizador FyR</Link></li>
-            <li><Link href="/registro" className="hover:text-white">Crear cuenta</Link></li>
-            <li><Link href="/ingresar" className="hover:text-white">Ingresar</Link></li>
+            <li><Link href="/planes" className="hover:text-white">{t.plans}</Link></li>
+            <li><Link href="/cotizador" className="hover:text-white">{t.quoteFull}</Link></li>
+            <li><Link href="/registro" className="hover:text-white">{t.signup}</Link></li>
+            <li><Link href="/ingresar" className="hover:text-white">{t.login}</Link></li>
           </ul>
         </div>
         <div className="text-sm">
-          <p className="font-semibold text-white">Confianza</p>
+          <p className="font-semibold text-white">{t.trust}</p>
           <ul className="mt-3 space-y-2 text-forest-100/80">
-            <li>Nada se declara sin tu contador</li>
-            <li>Datos aislados por empresa</li>
-            <li>Diseñado conforme a la Ley 21.719</li>
+            {t.trustItems.map((i) => <li key={i}>{i}</li>)}
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10 px-5 py-4 text-center text-xs text-forest-100/60">
-        Prototipo con datos ficticios · © 2026 Tesorero.ai
-      </div>
+      <div className="border-t border-white/10 px-5 py-4 text-center text-xs text-forest-100/60">{t.bottom}</div>
     </footer>
   );
 }
