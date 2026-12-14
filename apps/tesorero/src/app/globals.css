@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@import "@tesorero/ui/styles.css";
+@source "../../../../packages/ui/src";
+
+/* Pages with a fixed bottom bar on small screens: keep focused elements clear of it (WCAG 2.4.11). */
+@media (max-width: 63.999rem) {
+  html:has([data-mobile-total]) { scroll-padding-bottom: 7rem; }
+}
+
+/* Brand scrollbar: forest-green thumb on the canvas track. */
+html {
+  scrollbar-color: var(--color-forest-700) var(--color-canvas);
+}
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: var(--color-canvas); }
+  ::-webkit-scrollbar-thumb { background: var(--color-forest-700); border: 3px solid var(--color-canvas); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-forest-900); }
+}
